@@ -1,0 +1,69 @@
+#!/bin/bash
+# Installs or updates Heidelberg Prevention Minute on the Debian 12 VM.
+# Run from a checkout of the repo:  sudo -E ./deploy/install.sh
+# Safe to re-run: on later runs it updates the code and restarts the app; data in /var/lib/hdminute is never touched.
+set -euo pipefail
+
+[ "$(id -u)" = 0 ] || { echo "Run with sudo -E"; exit 1; }
+SRC="$(cd "$(dirname "$0")/.." && pwd)"
+DEP="$SRC/deploy"
+APP=/opt/hdminute
+DATA=/var/lib/hdminute
+BACKUP=/var/lib/hdminute-backup
+
+echo "== Proxy"
+install -m 644 "$DEP/95proxy" /etc/apt/apt.conf.d/95proxy
+install -m 644 "$DEP/proxy.sh" /etc/profile.d/proxy.sh
+. /etc/profile.d/proxy.sh
+
+echo "== Packages"
+apt-get update
+apt-get install -y nginx sqlite3 build-essential python3 curl rsync ca-certificates
+if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 20 ]; then
+  curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+  apt-get install -y nodejs
+fi
+node -v
+
+echo "== User and folders"
+id hdminute >/dev/null 2>&1 || useradd --system --home "$APP" --shell /usr/sbin/nologin hdminute
+mkdir -p "$APP" "$DATA" "$BACKUP"
+
+echo "== Code"
+rsync -a --delete --exclude .git --exclude node_modules --exclude data "$SRC/" "$APP/"
+chown -R hdminute: "$APP" "$DATA" "$BACKUP"
+cd "$APP"
+sudo -u hdminute -E npm ci --omit=dev
+sudo -u hdminute -E npm test
+
+echo "== Service"
+if [ ! -f /etc/systemd/system/hdminute.service ]; then
+  # First install: keep the admin password out of the repo, ask for it here.
+  read -rsp "Password for the first 'admin' account: " PW; echo
+  sed "s|^Environment=ADMIN_PASSWORD=.*|Environment=ADMIN_PASSWORD=$PW|" "$DEP/hdminute.service" > /etc/systemd/system/hdminute.service
+  chmod 600 /etc/systemd/system/hdminute.service
+  echo "After logging in and changing the password, delete the ADMIN_PASSWORD line from /etc/systemd/system/hdminute.service"
+fi
+systemctl daemon-reload
+systemctl enable hdminute
+systemctl restart hdminute
+sleep 2
+curl -fsS -o /dev/null -w "App answers on :3000 with HTTP %{http_code}\n" http://127.0.0.1:3000/
+
+echo "== Backup cron"
+install -m 644 "$DEP/hdminute-backup.cron" /etc/cron.d/hdminute-backup
+
+echo "== nginx"
+install -m 644 "$DEP/nginx-hdminute.conf" /etc/nginx/sites-available/hdminute
+CERT=$(awk '/ssl_certificate /{gsub(";","");print $2}' /etc/nginx/sites-available/hdminute)
+if [ -f "$CERT" ]; then
+  ln -sf /etc/nginx/sites-available/hdminute /etc/nginx/sites-enabled/hdminute
+  rm -f /etc/nginx/sites-enabled/default
+  nginx -t && systemctl reload nginx
+  echo "nginx is serving HTTPS."
+else
+  echo "nginx site NOT enabled yet: no certificate at $CERT."
+  echo "Once you have the certificate and the DNS name, edit /etc/nginx/sites-available/hdminute and re-run this script."
+fi
+
+echo "== Done. Port 443 still has to be opened by the IT Core Facility."
