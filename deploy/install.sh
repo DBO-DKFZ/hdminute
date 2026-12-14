@@ -33,8 +33,10 @@ echo "== Code"
 rsync -a --delete --exclude .git --exclude node_modules --exclude data "$SRC/" "$APP/"
 chown -R hdminute: "$APP" "$DATA" "$BACKUP"
 cd "$APP"
-sudo -u hdminute -E npm ci --omit=dev
-sudo -u hdminute -E npm test
+rm -rf "$APP/node_modules"          # clean start, also clears leftovers of an aborted run
+# HOME=$APP: npm keeps its cache in /opt/hdminute/.npm, not in the caller's home folder
+sudo -u hdminute -E HOME="$APP" npm ci --omit=dev
+sudo -u hdminute -E HOME="$APP" npm test
 
 echo "== Service"
 if [ ! -f /etc/systemd/system/hdminute.service ]; then
