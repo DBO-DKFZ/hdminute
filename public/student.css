@@ -1,0 +1,258 @@
+/* Theme follows the DKFZ web design (www.dkfz.de): white pages, navy text, DKFZ blue/cyan accents, square buttons.
+   Primary buttons use DKFZ blue-100 (#006bb4) instead of cyan, because white on cyan (#009ee3) is only 3:1 contrast. */
+:root {
+  --navy: #1f3147;          /* DKFZ "black" – text and headings */
+  --cyan: #009ee3;          /* DKFZ cyan – accents */
+  --cyan-dark: #007cc9;
+  --blue: #006bb4;          /* DKFZ blue-100 – buttons, links */
+  --blue-strong: #00558f;
+  --blue-70: #518ac9;
+  --blue-30: #bcd0ed;
+  --blue-20: #d3dff3;
+  --blue-10: #e9eef9;
+  --blue-5: #f2f5fb;
+  --gray-15: #dde0e3;
+  --gray-70: #626f7e;
+  --orange: #ff9b00;
+
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --text: var(--navy);
+  --muted: var(--gray-70);
+  --line: var(--gray-15);
+  --brand: var(--blue);
+  --brand-strong: var(--blue-strong);
+  --brand-soft: var(--blue-10);
+  --accent: var(--orange);
+  --ok: #1d6b3a;
+  --ok-soft: #e3f4e8;
+  --bad: #c40000;
+  --bad-soft: #fdeaea;
+  --warn-soft: #fff3df;
+  --focus: var(--cyan-dark);
+  --radius: 4px;
+  --font: "Avancement2020", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 18px/1.55 var(--font);
+  min-height: 100vh; padding-bottom: env(safe-area-inset-bottom);
+}
+h1, h2, h3 { line-height: 1.25; margin: 0 0 .5em; color: var(--navy); font-weight: 500; letter-spacing: .25px; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+p { margin: 0 0 1em; }
+a { color: var(--blue); }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 0; background: #fff; padding: 8px 12px; z-index: 100; }
+.skip:focus { left: 8px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+/* Headings receive focus programmatically on screen changes (for screen readers); they are not interactive. */
+[tabindex="-1"]:focus { outline: none; }
+
+/* Header: white bar with logo, like the DKFZ site header */
+.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px max(16px, env(safe-area-inset-left)); background: #fff; color: var(--navy);
+  border-bottom: 1px solid var(--blue-20); box-shadow: inset 0 4px 0 var(--blue-10);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.2; color: var(--gray-70); }
+.brand strong { font-size: 18px; color: var(--blue); font-weight: 600; }
+.who { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 15px; }
+.who .chip { background: var(--blue-10); color: var(--navy); padding: 6px 12px; }
+.who .chip b { letter-spacing: .08em; }
+/* "Abmelden" is a quiet text button so it does not compete with the main action of each screen. */
+.who button.ghost { min-height: 44px; padding: 6px 10px; font-size: 15px; }
+@media (hover: hover) { .who button.ghost:hover { background: var(--blue-10); color: var(--blue-strong); } }
+
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; outline: none; }
+.loading-page { display: flex; gap: 12px; align-items: center; justify-content: center; padding: 64px 0; color: var(--muted); }
+
+.net, .previewbar { position: sticky; top: 0; z-index: 50; padding: 10px 16px; text-align: center; font-weight: 600; }
+.net { background: var(--bad); color: #fff; }
+.previewbar { background: var(--accent); color: var(--navy); font-size: 15px; }
+
+.card { background: var(--surface); border-radius: var(--radius); padding: 24px; margin-bottom: 18px; border: 1px solid var(--line); }
+.card.hero { background: var(--blue-10); border: 0; border-top: 4px solid var(--cyan); }
+.card.soft { background: var(--blue-5); border-color: transparent; }
+.eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: 15px; font-weight: 700; color: var(--blue); margin-bottom: 6px; }
+.muted { color: var(--muted); }
+.small { font-size: 15px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.stack > * + * { margin-top: 12px; }
+.center { text-align: center; }
+.intro { font-size: 1.1rem; }
+.home-h { margin-bottom: 2px; }
+.home-date { margin-bottom: 16px; }
+
+/* Buttons: square, bold, slightly tracked – DKFZ "button__primary" / "button__secondary" */
+button, .btn {
+  font: inherit; font-weight: 700; letter-spacing: .5px; cursor: pointer; border-radius: 0; min-height: 56px; padding: 12px 28px;
+  border: 1px solid var(--blue); background: var(--blue); color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+@media (hover: hover) { button:hover { background: var(--blue-strong); border-color: var(--blue-strong); } }
+button.secondary { background: #fff; color: var(--blue); border-color: var(--blue-70); }
+@media (hover: hover) { button.secondary:hover { background: var(--cyan-dark); border-color: var(--cyan-dark); color: #fff; } }
+button.ghost { background: transparent; border-color: transparent; color: var(--blue); text-decoration: underline; min-height: 48px; padding: 8px 12px; font-weight: 600; letter-spacing: 0; }
+@media (hover: hover) { button.ghost:hover { background: var(--blue-10); } }
+button.small-btn { min-height: 44px; padding: 6px 16px; font-size: 15px; }
+button.big { min-height: 72px; font-size: 1.25rem; padding: 16px 32px; width: 100%; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+/* Hover colours only apply with a mouse (iPads would keep them "stuck" after a tap); a short press effect gives touch feedback instead. */
+button:active:not(:disabled):not([aria-disabled="true"]) { filter: brightness(.92); transform: translateY(1px); }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+.actions.end { justify-content: flex-end; }
+
+.choice-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin: 16px 0; }
+.choice-list button { background: #fff; color: var(--navy); border: 1px solid var(--blue-30); justify-content: flex-start; text-align: left; min-height: 64px; font-weight: 600; letter-spacing: 0; }
+@media (hover: hover) { .choice-list button:hover { border-color: var(--blue); background: var(--blue-10); } }
+
+.field label { display: block; font-weight: 600; margin-bottom: 6px; }
+.code-input {
+  font: 700 2.25rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .35em; text-transform: uppercase;
+  width: 100%; max-width: 360px; padding: 14px 16px; border: 1px solid var(--blue-70); border-radius: var(--radius); background: #fff; color: var(--text);
+}
+.code-input:focus { border-color: var(--blue); outline: 3px solid var(--focus); outline-offset: 2px; }
+.code-input[aria-invalid="true"] { border-color: var(--bad); }
+textarea, select, input[type=text] { font: inherit; padding: 10px 12px; border: 1px solid var(--blue-70); border-radius: var(--radius); width: 100%; background: #fff; color: var(--text); }
+.hint { font-size: 15px; color: var(--muted); margin-top: 6px; }
+.error-text { color: var(--bad); font-weight: 600; margin-top: 8px; }
+.notice { padding: 14px 16px; margin: 12px 0; border-left: 4px solid; }
+.notice.bad { background: var(--bad-soft); border-color: var(--bad); }
+.notice.ok { background: var(--ok-soft); border-color: var(--ok); }
+.notice.warn { background: var(--warn-soft); border-color: var(--orange); }
+.notice.info { background: var(--blue-10); border-color: var(--cyan); }
+
+/* Sign-in progress: a step bar (circles joined by a line), deliberately not shaped like buttons. */
+.steps { display: flex; align-items: center; list-style: none; padding: 0; margin: 0 0 20px; font-size: 15px; color: var(--muted); flex-wrap: wrap; row-gap: 8px; cursor: default; }
+.steps li { display: flex; align-items: center; gap: 8px; }
+.steps li + li::before { content: ""; display: block; width: 32px; height: 2px; background: var(--gray-15); margin: 0 10px; }
+.steps li.done + li::before { background: var(--blue-70); }
+.steps .num {
+  flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; border: 2px solid var(--gray-70); color: var(--gray-70); background: #fff;
+}
+.steps li.done { color: var(--navy); }
+.steps li.done .num { border-color: var(--blue); color: var(--blue); }
+.steps li.on { color: var(--navy); font-weight: 700; }
+.steps li.on .num { border-color: var(--blue); background: var(--blue); color: #fff; }
+
+.q-list { display: grid; gap: 12px; }
+.q-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; background: #fff; border: 1px solid var(--line); }
+.badge { display: inline-block; font-size: 14px; font-weight: 700; padding: 3px 10px; background: var(--blue-10); color: var(--navy); }
+.badge.req { background: var(--warn-soft); color: #6b4c00; }
+
+/* Video */
+.bigplay { min-height: 88px; min-width: 88px; font-size: 1.3rem; background: #fff; color: var(--blue); border-color: #fff; padding: 16px 32px; }
+@media (hover: hover) { .bigplay:hover { background: var(--cyan-dark); border-color: var(--cyan-dark); color: #fff; } }
+.spinner { width: 28px; height: 28px; border-radius: 50%; border: 4px solid rgba(255,255,255,.35); border-top-color: #fff; animation: spin 1s linear infinite; display: inline-block; }
+.loading-page .spinner { border-color: var(--blue-20); border-top-color: var(--cyan); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+
+/* Full-screen video layer: only the video, covering the whole screen (browser full-screen mode where available).
+   Controls float on top of the video – there is no panel around it. */
+body.video-mode { overflow: hidden; }
+.stage { position: fixed; inset: 0; z-index: 70; background: #000; color: #fff; overflow: hidden; }
+.stage:fullscreen { width: 100%; height: 100%; }
+.stage:-webkit-full-screen { width: 100%; height: 100%; }
+.stage video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
+.stage .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; color: #fff; background: rgba(0,0,0,.45); text-align: center; padding: 16px; }
+.stage .overlay[hidden] { display: none; }
+/* Top strip: title, hint and "later" – fades out during playback, back on pause. */
+.vtop {
+  position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; gap: 10px;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 36px max(16px, env(safe-area-inset-left));
+  background: linear-gradient(rgba(0,0,0,.75), rgba(0,0,0,0)); transition: opacity .4s ease;
+}
+.stage.hide-ctl .vtop { opacity: 0; pointer-events: none; }
+.vtext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; color: var(--blue-20); }
+.vtext strong { font-size: 1.1rem; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage-btn { flex: none; min-height: 44px; padding: 6px 14px; font-size: 15px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.6); color: #fff; }
+@media (hover: hover) { .stage-btn:hover { background: rgba(255,255,255,.16); border-color: #fff; } }
+/* "Weiter" floats in the bottom-right corner once the video has been watched completely. */
+.vnext {
+  position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom));
+  width: auto !important; min-height: 64px; box-shadow: 0 4px 24px rgba(0,0,0,.55);
+}
+/* Until the video has been watched to the end: greyed out; a tap shows why (.vlocked) instead of doing nothing. */
+.vnext:disabled, .vnext:disabled:hover, .vnext[aria-disabled="true"], .vnext[aria-disabled="true"]:hover {
+  opacity: 1; background: rgba(31,49,71,.8); border-color: rgba(255,255,255,.35); color: rgba(255,255,255,.65); box-shadow: none; cursor: not-allowed;
+}
+.vlocked {
+  position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: calc(max(20px, env(safe-area-inset-bottom)) + 76px);
+  max-width: min(360px, calc(100% - 40px)); padding: 12px 16px; background: rgba(31,49,71,.95); color: #fff;
+  border-left: 4px solid var(--cyan); font-size: 16px; line-height: 1.4; box-shadow: 0 4px 24px rgba(0,0,0,.55);
+}
+
+/* Quiz / options */
+.options { display: grid; gap: 12px; margin: 18px 0; }
+.option {
+  display: flex; align-items: center; gap: 16px; text-align: left; justify-content: flex-start; width: 100%;
+  background: #fff; color: var(--text); border: 1px solid var(--blue-30); min-height: 68px; font-weight: 550; letter-spacing: 0;
+}
+@media (hover: hover) { .option:hover { background: var(--blue-10); border-color: var(--blue); } }
+.option .letter {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid var(--blue); color: var(--blue); font-weight: 800;
+}
+.option[aria-checked="true"] { border-color: var(--blue); background: var(--blue-10); box-shadow: inset 0 0 0 2px var(--blue); }
+.option[aria-checked="true"] .letter { background: var(--blue); color: #fff; }
+.option[aria-checked="true"]::after { content: "✓ ausgewählt"; margin-left: auto; font-size: 14px; font-weight: 700; color: var(--blue); }
+.scale .option { min-height: 60px; }
+
+.result { display: flex; gap: 16px; align-items: flex-start; }
+.result .icon { flex: none; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; }
+.result.ok .icon { background: var(--ok); color: #fff; }
+.result.bad .icon { background: var(--bad); color: #fff; }
+
+.rating { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+.rating button { flex-direction: column; background: #fff; color: var(--text); border: 1px solid var(--blue-30); min-height: 104px; letter-spacing: 0; }
+@media (hover: hover) { .rating button:hover { background: var(--blue-10); border-color: var(--blue); } }
+.rating .emoji { font-size: 2.2rem; line-height: 1; }
+.rating button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-10); box-shadow: inset 0 0 0 2px var(--blue); }
+
+/* Questionnaire: "Frage x von y" with the pause/cancel link on one line; "← Zurück" and "Weiter" share one row. */
+.qmeta { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.qmeta button.ghost { min-height: 44px; padding: 6px 8px; font-size: 15px; margin-right: -8px; }
+.qnav { flex-wrap: nowrap; }
+.qnav button.secondary { flex: none; min-height: 72px; }
+.qnav button.big { flex: 1; width: auto; }
+.qprogress { height: 8px; background: var(--blue-10); overflow: hidden; margin: 8px 0 18px; }
+.qprogress > div { height: 100%; background: var(--cyan); }
+
+table.rank { width: 100%; border-collapse: collapse; font-size: 16px; }
+table.rank th, table.rank td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+table.rank th { color: var(--muted); font-weight: 600; }
+table.rank td.num, table.rank th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.rank tr.own td { background: var(--blue-10); font-weight: 700; }
+
+.dialog-backdrop { position: fixed; inset: 0; background: rgba(31, 49, 71, .55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
+.dialog { background: #fff; max-width: 520px; width: 100%; padding: 24px; border-top: 4px solid var(--cyan); box-shadow: 0 10px 40px rgba(31,49,71,.25); }
+
+@media (max-width: 600px) {
+  body { font-size: 17px; }
+  .card { padding: 18px; }
+  h1 { font-size: 1.6rem; }
+  .steps { flex-wrap: nowrap; font-size: 14px; }
+  .steps li { gap: 6px; }
+  .steps li + li::before { width: 14px; margin: 0 6px; }
+  .rating { grid-template-columns: 1fr; }
+  .rating button { flex-direction: row; min-height: 64px; }}
+
+/* JOKE (temporary, remove before going live): BEAST MODE button in the header – also remove the link in index.html */
+.beast-mode {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; font-size: 15px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase;
+  color: #fff; text-decoration: none; border-radius: 999px; text-shadow: 0 1px 2px rgba(0,0,0,.45); touch-action: manipulation;
+  background: linear-gradient(90deg, #ff0080, #ff8c00, #ffe600, #00e676, #00b0ff, #d500f9, #ff0080); background-size: 300% 100%;
+  box-shadow: 0 0 14px rgba(255,0,128,.6); animation: beast-shift 3s linear infinite, beast-pulse 1.2s ease-in-out infinite alternate;
+}
+@media (hover: hover) { .beast-mode:hover { transform: scale(1.06) rotate(-2deg); color: #fff; } }
+@keyframes beast-shift { to { background-position: 300% 0; } }
+@keyframes beast-pulse { to { box-shadow: 0 0 28px rgba(0,176,255,.9); } }
+@media (prefers-reduced-motion: reduce) { .beast-mode { animation: none; } }
+/* /JOKE */

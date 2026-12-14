@@ -1,0 +1,5 @@
+# Copy to /etc/cron.d/hdminute-backup
+# Consistent SQLite copy at 17:30, before the 18:00 VMware snapshot.
+# Keeps 7 rotating copies (app-1.db = Monday ... app-7.db = Sunday).
+# Needs: sudo mkdir -p /var/lib/hdminute-backup && sudo chown hdminute: /var/lib/hdminute-backup
+30 17 * * * hdminute sqlite3 /var/lib/hdminute/app.db ".backup /var/lib/hdminute-backup/app-$(date +\%u).db"

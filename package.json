@@ -1,0 +1,23 @@
+{
+  "name": "heidelberg-prevention-minute",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Heidelberg Prevention Minute – daily prevention videos, quizzes, questionnaires and class rankings",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "seed-demo": "node scripts/seed-demo.js",
+    "create-staff": "node scripts/create-staff.js",
+    "test": "node scripts/smoke-test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "express": "^4.22.3",
+    "ffmpeg-static": "^5.3.0",
+    "multer": "^2.5.0"
+  }
+}

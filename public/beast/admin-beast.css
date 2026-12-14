@@ -1,0 +1,460 @@
+/* JOKE (temporary, remove before going live): BEAST MODE theme for the operator area.
+   Active while <html> has the class "beast" (set by admin-beast.js via the sidebar button). Every rule is prefixed with
+   html.beast, so it outranks the matching rule in admin.css. Without the class nothing here applies, except that the
+   ticker stays hidden. */
+
+html.beast {
+  --navy: #fdf6ff; --cyan: #00f0ff; --cyan-dark: #00d4ff; --blue-70: #9d6bff; --blue-30: #4b2287; --blue-20: #3a1870; --blue-10: #2a0f55; --blue-5: #1b0838;
+  --orange: #ffe600;
+  --bg: #0c0220; --surface: #170631; --text: #fdf6ff; --muted: #c4b0ea; --line: #3b1a6b; --line-strong: #6b35b8;
+  --brand: #ff3cd8; --brand-strong: #ff7ae6; --brand-soft: rgba(255, 60, 216, .16);
+  --ok: #3dff95; --ok-soft: rgba(61, 255, 149, .13); --bad: #ff5577; --bad-soft: rgba(255, 85, 119, .15); --warn: #ffd84a; --warn-soft: rgba(255, 216, 74, .13);
+  --focus: #ffe600; --radius: 14px;
+  --rainbow: linear-gradient(90deg, #ff0080, #ff8c00, #ffe600, #00e676, #00b0ff, #d500f9, #ff0080);
+  --gold: linear-gradient(90deg, #fff6b0, #ffd700, #ff9d00, #ffd700, #fff6b0);
+  color-scheme: dark;
+}
+html.beast body { background: #0c0220; }
+/* Neon glow blobs behind everything, slowly shifting colour. */
+html.beast body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255, 0, 170, .35), transparent 40%),
+    radial-gradient(circle at 88% 30%, rgba(0, 220, 255, .28), transparent 42%),
+    radial-gradient(circle at 50% 100%, rgba(255, 200, 0, .22), transparent 45%);
+  animation: beast-hue 18s linear infinite;
+}
+html.beast ::selection { background: #ff3cd8; color: #fff; }
+html.beast a:hover { color: #ffe600; }
+
+/* ---------- Type ---------- */
+html.beast h1 {
+  font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .04em;
+  display: inline-block; background: var(--rainbow); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 #000) drop-shadow(0 0 12px rgba(255, 60, 216, .6)); animation: beast-shimmer 4s linear infinite;
+}
+html.beast h2 { color: #ffe600; font-weight: 800; text-shadow: 0 0 12px rgba(255, 230, 0, .45); }
+html.beast h3 { color: #00f0ff; }
+
+/* ---------- Sidebar ---------- */
+html.beast .side {
+  background: linear-gradient(180deg, rgba(42, 8, 84, .95), rgba(12, 2, 32, .97)); color: var(--text); border-right-color: transparent;
+  box-shadow: inset -2px 0 0 #ff3cd8, 6px 0 30px rgba(255, 60, 216, .25); padding-bottom: 36px; /* room for the ticker */
+}
+html.beast .side .brand { border-bottom-color: var(--line); box-shadow: inset 0 4px 0 #ff3cd8; }
+/* The logo becomes the BEAST photo (.beast-avatar, added by admin-beast.js; styles further down). */
+html.beast .side .brand img { display: none; }
+html.beast .side .brand strong {
+  background: var(--gold); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-weight: 900; animation: beast-shimmer 3s linear infinite;
+}
+html.beast .side .brand span { color: var(--muted); }
+html.beast .side nav a { color: var(--text); font-weight: 600; transition: transform .15s ease, background-color .15s ease; }
+html.beast .side nav a:hover { background: rgba(255, 60, 216, .14); color: #fff; transform: translateX(4px); }
+html.beast .side nav a.on {
+  background: linear-gradient(90deg, rgba(255, 60, 216, .45), rgba(0, 240, 255, .12)); color: #fff;
+  border-left-color: #ffe600; text-shadow: 0 0 10px rgba(255, 255, 255, .6);
+}
+html.beast .side nav .count { background: #ffe600; color: #170631; box-shadow: 0 0 10px #ffe600; }
+html.beast .side nav a > span:first-child::before { display: inline-block; width: 1.6em; }
+html.beast .side nav a[href="#/dashboard"] > span:first-child::before { content: "🏠"; }
+html.beast .side nav a[href="#/schools"] > span:first-child::before { content: "🏫"; }
+html.beast .side nav a[href="#/participants"] > span:first-child::before { content: "👥"; }
+html.beast .side nav a[href="#/videos"] > span:first-child::before { content: "🎬"; }
+html.beast .side nav a[href="#/pools"] > span:first-child::before { content: "💰"; }
+html.beast .side nav a[href="#/calendar"] > span:first-child::before { content: "📅"; }
+html.beast .side nav a[href="#/questionnaires"] > span:first-child::before { content: "📝"; }
+html.beast .side nav a[href="#/ranking"] > span:first-child::before { content: "🏆"; }
+html.beast .side nav a[href="#/export"] > span:first-child::before { content: "📦"; }
+html.beast .side nav a[href="#/audit"] > span:first-child::before { content: "🕵️"; }
+html.beast .side nav a[href="#/users"] > span:first-child::before { content: "🔑"; }
+html.beast .side .me { border-top-color: var(--line); }
+
+/* ---------- Surfaces ---------- */
+html.beast .card, html.beast .qcard {
+  background: rgba(23, 6, 49, .88); border-color: var(--line-strong);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .45), 0 0 24px rgba(157, 107, 255, .2);
+}
+html.beast .stat {
+  position: relative; overflow: hidden; border: 1px solid var(--line-strong); padding-top: 18px;
+  background: linear-gradient(160deg, #2c0b5c, #160530); box-shadow: 0 0 22px rgba(255, 60, 216, .22); transition: transform .2s ease;
+}
+html.beast .stat::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 4px;
+  background: var(--rainbow); background-size: 300% 100%; animation: beast-shimmer 3s linear infinite;
+}
+html.beast .stat .n {
+  display: inline-block; font-size: 2.2rem; font-weight: 900;
+  background: var(--gold); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 8px rgba(255, 200, 0, .55)); animation: beast-shimmer 3s linear infinite;
+}
+@media (hover: hover) { html.beast .stat:hover { transform: translateY(-3px) rotate(-1deg); } }
+
+html.beast .notice { background: rgba(255, 255, 255, .05); border-radius: 0 12px 12px 0; }
+html.beast .notice.warn { background: var(--warn-soft); border-color: #ffe600; }
+html.beast .notice.bad { background: var(--bad-soft); border-color: var(--bad); }
+html.beast .notice.ok { background: var(--ok-soft); border-color: var(--ok); }
+html.beast .notice.info { background: var(--brand-soft); border-color: #00f0ff; }
+html.beast .pill { background: rgba(255, 255, 255, .12); }
+html.beast .pill.ok { background: var(--ok-soft); }
+html.beast .pill.bad { background: var(--bad-soft); }
+html.beast .pill.warn { background: var(--warn-soft); }
+html.beast .pill.brand { background: var(--brand-soft); }
+
+/* ---------- Buttons ---------- */
+/* :where() keeps the sidebar switch (.beast-mode) out without raising specificity. */
+html.beast button:where(:not(.beast-mode)), html.beast .btn { border-radius: 999px; background: rgba(255, 255, 255, .04); color: var(--text); border-color: var(--blue-70); }
+html.beast button:where(:not(.beast-mode)):hover, html.beast .btn:hover { background: #00d4ff; border-color: #00d4ff; color: #0c0220; box-shadow: 0 0 16px rgba(0, 212, 255, .7); }
+html.beast button.primary, html.beast .btn.primary {
+  background: linear-gradient(90deg, #ff3cd8, #ff8c00); border-color: transparent; color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .4); box-shadow: 0 0 16px rgba(255, 60, 216, .55);
+}
+html.beast button.primary:hover, html.beast .btn.primary:hover {
+  background: linear-gradient(90deg, #ff7ae6, #ffb000); color: #fff; box-shadow: 0 0 26px rgba(255, 140, 0, .8); transform: scale(1.04);
+}
+html.beast button.danger { background: transparent; color: var(--bad); border-color: var(--bad); }
+html.beast button.danger:hover { background: var(--bad); border-color: var(--bad); color: #fff; box-shadow: 0 0 16px rgba(255, 85, 119, .7); }
+html.beast button.primary.danger { background: linear-gradient(90deg, #ff1744, #ff5577); border-color: transparent; color: #fff; }
+html.beast button.link, html.beast button.link:hover { background: none; border: 0; box-shadow: none; color: var(--brand); }
+html.beast button.link:hover { color: #ffe600; }
+html.beast button:disabled:hover { background: rgba(255, 255, 255, .04); color: var(--text); border-color: var(--blue-70); box-shadow: none; transform: none; }
+html.beast .tabs { border-bottom-color: var(--line); }
+html.beast .tabs button { border-radius: 0; background: none; color: var(--text); }
+html.beast .tabs button:hover { background: rgba(255, 60, 216, .12); color: #fff; box-shadow: none; }
+html.beast .tabs button.on { border-bottom-color: #ff3cd8; color: #fff; text-shadow: 0 0 10px rgba(255, 60, 216, .9); }
+
+/* ---------- Forms ---------- */
+html.beast input, html.beast select, html.beast textarea { background: #12042a; color: var(--text); border-color: #7a4fd6; }
+html.beast input:focus, html.beast select:focus, html.beast textarea:focus { border-color: #00f0ff; box-shadow: 0 0 0 3px rgba(0, 240, 255, .25); }
+html.beast ::placeholder { color: #8f7bb8; }
+html.beast select option { background: #170631; color: var(--text); }
+html.beast input[type=checkbox], html.beast input[type=radio] { accent-color: #ff3cd8; }
+
+/* ---------- Tables ---------- */
+html.beast table.t, html.beast .table-wrap { background: rgba(18, 4, 42, .88); }
+html.beast table.t th { background: #24094d; color: #ffe600; }
+html.beast table.t tbody tr:hover td { background: rgba(255, 60, 216, .08); }
+
+/* ---------- Modals, toasts, login ---------- */
+html.beast .modal-back { background: rgba(8, 0, 24, .72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+html.beast .modal {
+  background: #170631; border-top: 0; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 0 0 2px #ff3cd8, 0 0 40px rgba(255, 60, 216, .5), 0 20px 60px rgba(0, 0, 0, .6);
+}
+html.beast .modal header { background: linear-gradient(90deg, rgba(255, 60, 216, .25), rgba(0, 240, 255, .1)); border-bottom-color: var(--line); }
+html.beast .modal footer { border-top-color: var(--line); }
+html.beast .toasts { bottom: 52px; } /* above the ticker */
+html.beast .toast {
+  background: linear-gradient(90deg, #ff3cd8, #7c3aed); border-left-color: #ffe600; border-radius: 12px;
+  box-shadow: 0 0 24px rgba(255, 60, 216, .6); font-weight: 700;
+}
+html.beast .toast::before { content: "🔥 "; }
+html.beast .toast.bad { background: linear-gradient(90deg, #ff1744, #ff6d00); border-left-color: #fff; }
+html.beast .toast.bad::before { content: "💀 "; }
+html.beast .login-card { border-top: 0; border-radius: 18px; box-shadow: 0 0 0 2px #ff3cd8, 0 0 40px rgba(255, 60, 216, .45); }
+
+/* ---------- Page-specific bits ---------- */
+html.beast .preview-frame { border-color: #ff3cd8; background: rgba(255, 60, 216, .05); }
+html.beast .preview-opt { border-radius: 12px; background: rgba(255, 255, 255, .04); color: var(--text); border-color: var(--line-strong); }
+html.beast .preview-opt:hover { background: rgba(255, 60, 216, .12); color: #fff; border-color: #ff3cd8; box-shadow: none; }
+html.beast .preview-opt[aria-pressed="true"] { background: var(--brand-soft); border-color: #ff3cd8; box-shadow: inset 0 0 0 1px #ff3cd8; }
+html.beast .cal .d { background: rgba(255, 255, 255, .04); border-color: var(--line); border-radius: 6px; }
+html.beast .cal .d.on { background: rgba(61, 255, 149, .16); border-color: rgba(61, 255, 149, .5); }
+html.beast .cal .d.pause { background: var(--warn-soft); }
+html.beast .cal .d.off { background: rgba(0, 0, 0, .3); color: var(--muted); }
+html.beast .thumb { box-shadow: 0 0 10px rgba(0, 240, 255, .4); }
+
+@media (max-width: 860px) {
+  html.beast .side { box-shadow: inset 0 -2px 0 #ff3cd8, 0 6px 30px rgba(255, 60, 216, .25); padding-bottom: 0; }
+  html.beast .side nav a.on { border-bottom-color: #ffe600; }
+}
+
+/* ---------- Ticker along the bottom ---------- */
+.beast-ticker { display: none; }
+html.beast .beast-ticker {
+  display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: 36px; overflow: hidden; pointer-events: none;
+  background: #000; border-top: 2px solid #ffe600; box-shadow: 0 -4px 24px rgba(255, 60, 216, .45);
+}
+.beast-ticker-text {
+  display: inline-block; padding-left: 100%; white-space: nowrap; line-height: 34px;
+  font-weight: 900; letter-spacing: .12em; color: #ffe600; text-shadow: 0 0 8px rgba(255, 230, 0, .7);
+  animation: beast-ticker 40s linear infinite;
+}
+
+/* ---------- Peek (admin-beast.js): the head pops up from behind the bottom ticker, looks around, ducks away ----------
+   z-index 39: just under the ticker (40), so the lower part of the head stays hidden behind it.
+   Tapped (.caught): head shake and a short speech bubble. */
+.beast-peek { display: none; }
+html.beast .beast-peek {
+  display: block; position: fixed; bottom: 0; z-index: 39; width: 84px; height: 84px;
+  transform: translateY(100%); transition: transform .45s cubic-bezier(.3, 1.6, .5, 1);
+}
+html.beast .beast-peek.up { transform: translateY(-24px); }
+html.beast .beast-peek.down { transform: translateY(100%); transition: transform .3s ease-in; }
+.beast-peek-head {
+  position: absolute; inset: 0; transform: rotate(var(--tilt, 0deg)); cursor: pointer;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.beast-peek.up .beast-peek-head { animation: beast-peek-look 1.8s ease-in-out .45s infinite; } /* looks around */
+.beast-peek.caught .beast-peek-head { animation: beast-nope .5s linear; }
+@keyframes beast-peek-look { 0%, 100% { transform: rotate(var(--tilt, 0deg)); } 50% { transform: rotate(calc(var(--tilt, 0deg) * -1)) translateY(-3px); } }
+.beast-peek-face { /* peek.webp: a different face from the sidebar photo (160×160 headshot, zoomed onto the face) */
+  position: absolute; inset: 0; border-radius: 50%; background: url(/beast/peek.webp) center 30% / 125%;
+  box-shadow: 0 0 0 3px #ffe600, 0 0 0 6px #ff3cd8, 0 0 24px rgba(255, 60, 216, .8);
+}
+.beast-peek-acc {
+  position: absolute; top: -28px; left: 50%; font-size: 42px; line-height: 1;
+  transform: translateX(-50%) rotate(-10deg); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .7));
+}
+/* Bubble up and to the side of the head (towards the middle of the screen), tail pointing down at the head. */
+.beast-peek-bubble {
+  position: absolute; bottom: calc(100% - 6px); left: 62px; width: max-content; max-width: min(240px, 60vw); padding: 7px 11px;
+  font: italic 900 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .02em;
+  color: #170631; background: #fff; border: 2px solid #000; border-radius: 12px; box-shadow: 3px 3px 0 #ff3cd8;
+  opacity: 0; transform: scale(0); transform-origin: 6px calc(100% + 10px); pointer-events: none;
+  transition: opacity .2s ease, transform .3s cubic-bezier(.2, 1.5, .4, 1);
+}
+.beast-peek-bubble.r { left: auto; right: 62px; transform-origin: calc(100% - 6px) calc(100% + 10px); }
+.beast-peek.up.caught .beast-peek-bubble { opacity: 1; transform: scale(1); }
+.beast-peek-bubble::before, .beast-peek-bubble::after { content: ""; position: absolute; border-style: solid; border-color: transparent; }
+.beast-peek-bubble::before { left: 6px; bottom: -12px; border-width: 12px 12px 0 0; border-top-color: #000; }
+.beast-peek-bubble::after { left: 9px; bottom: -7px; border-width: 7px 7px 0 0; border-top-color: #fff; }
+.beast-peek-bubble.r::before { left: auto; right: 6px; border-width: 12px 0 0 12px; }
+.beast-peek-bubble.r::after { left: auto; right: 9px; border-width: 7px 0 0 7px; }
+
+/* ---------- Class ranking (admin-beast.js marks the rows): medals for the top 3, crown + fire glow for #1 ---------- */
+.beast-medal, .beast-crown, .beast-fire { display: none; }
+html.beast .beast-medal { display: inline-block; margin-right: 6px; font-size: 20px; line-height: 1; vertical-align: -3px; }
+html.beast .beast-crown { display: inline-block; margin-right: 6px; font-size: 18px; line-height: 1; filter: drop-shadow(0 0 6px rgba(255, 200, 0, .9));
+  animation: beast-crown 1.6s ease-in-out infinite; }
+html.beast .beast-fire { display: inline-block; margin-left: 6px; line-height: 1; animation: beast-flicker .7s ease-in-out infinite alternate; }
+html.beast table.t tr.beast-top td { font-weight: 800; }
+html.beast table.t tr.beast-top td:first-child { box-shadow: inset 4px 0 0 var(--medal); }
+html.beast tr.beast-top-1 { --medal: #ffc800; }
+html.beast tr.beast-top-2 { --medal: #d9e2ee; }
+html.beast tr.beast-top-3 { --medal: #e08a3c; }
+html.beast table.t tr.beast-top-2 td { background: rgba(217, 226, 238, .08); }
+html.beast table.t tr.beast-top-3 td { background: rgba(224, 138, 60, .1); }
+/* #1: glowing, slowly flickering fire gradient across the row, gold text */
+html.beast table.t tr.beast-top-1 td {
+  color: #ffe9a0; text-shadow: 0 0 8px rgba(255, 140, 0, .8);
+  background: linear-gradient(90deg, rgba(255, 70, 0, .34), rgba(255, 170, 0, .22), rgba(255, 40, 90, .3), rgba(255, 70, 0, .34)) 0 0 / 300% 100%;
+  border-bottom-color: rgba(255, 150, 0, .6); animation: beast-fire-row 4s linear infinite;
+}
+@keyframes beast-fire-row { to { background-position: 150% 0; } }
+@keyframes beast-crown { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(8deg) translateY(-2px) scale(1.12); } }
+@keyframes beast-flicker { from { transform: scale(.9) rotate(-6deg); opacity: .8; } to { transform: scale(1.15) rotate(6deg); opacity: 1; } }
+
+/* ---------- The sidebar photo (admin-beast.js): accessories, reactions, speech bubble ---------- */
+.beast-avatar { display: none; }
+html.beast .beast-avatar {
+  display: block; position: relative; flex: none; width: 46px; height: 46px; border-radius: 50%; cursor: pointer;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.beast-avatar-in { position: absolute; inset: 0; animation: beast-wobble 2.4s ease-in-out infinite; }
+.beast-face {
+  position: absolute; inset: 0; border-radius: 50%; background: url(/beast/beast.jpg) center 25% / cover;
+  box-shadow: 0 0 0 2px #ffe600, 0 0 0 4px #ff3cd8, 0 0 18px rgba(255, 60, 216, .8);
+}
+/* Hat of the current page (cap, graduation hat or crown) on the head; pops when the page changes. */
+.beast-acc {
+  position: absolute; top: -16px; left: 50%; font-size: 24px; line-height: 1;
+  transform: translateX(-50%) rotate(-10deg); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7));
+}
+.beast-acc.pop { animation: beast-acc-pop .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes beast-acc-pop { from { scale: 0; } }
+/* Sunglasses: slide down onto the eyes (data export page, and for a few seconds after publishing).
+   Drawn in CSS rather than the 🕶️ emoji, whose arms (drawn differently on every device) stuck out onto the forehead.
+   Two dark lenses (::before/::after) joined by a bridge; sized for the eyes at ~16 px / 30 px across and ~24.5 px down the 46 px photo. */
+.beast-shades {
+  position: absolute; left: 50%; top: 20.5px; width: 26px; height: 8px; opacity: 0;
+  background: linear-gradient(#0b0b0b, #0b0b0b) center 1px / 4px 1.5px no-repeat; /* bridge */
+  transform: translate(-50%, -36px); transition: transform .5s cubic-bezier(.3, 1.5, .5, 1), opacity .2s ease;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5));
+}
+.beast-shades::before, .beast-shades::after {
+  content: ""; position: absolute; top: 0; width: 12px; height: 8px; border-radius: 1.5px 1.5px 5px 5px;
+  background: linear-gradient(125deg, transparent 22%, rgba(255, 255, 255, .45) 24% 34%, transparent 36%), linear-gradient(170deg, #3b3b3b, #050505 60%); /* glint + lens */
+}
+.beast-shades::before { left: 0; }
+.beast-shades::after { right: 0; }
+.beast-avatar.shades-page .beast-shades, .beast-avatar.shades-react .beast-shades { transform: translate(-50%, 0); opacity: 1; }
+/* Reactions: bounce + 💪/🔥 after a save or publish, head shake + 😤 after an error. */
+.beast-badge { position: absolute; right: -12px; top: -12px; font-size: 20px; line-height: 1; opacity: 0; }
+.beast-avatar.react-save, .beast-avatar.react-error { z-index: 1; }
+.beast-avatar.react-save { animation: beast-bounce .6s cubic-bezier(.3, 1.6, .5, 1); }
+.beast-avatar.react-error { animation: beast-nope .5s linear; }
+.beast-avatar.react-save .beast-badge, .beast-avatar.react-error .beast-badge { animation: beast-badge 1.3s ease-out; }
+@keyframes beast-bounce { 30% { transform: translateY(-8px) scale(1.15); } 60% { transform: translateY(0) scale(.95); } }
+@keyframes beast-nope {
+  20% { transform: translateX(-5px) rotate(-8deg); } 40% { transform: translateX(5px) rotate(8deg); }
+  60% { transform: translateX(-4px) rotate(-4deg); } 80% { transform: translateX(3px); }
+}
+@keyframes beast-badge {
+  0% { opacity: 0; transform: scale(0); } 20% { opacity: 1; transform: scale(1.4); }
+  35%, 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(-10px); }
+}
+/* Comic speech bubble to the right of the photo (over the "Prevention Minute" brand text), 3–5 s.
+   It says all the motivation lines plus the reactions to saves, publishes and errors. */
+.beast-bubble {
+  position: absolute; left: calc(100% + 14px); top: -4px; z-index: 2; width: max-content; max-width: 158px; padding: 6px 10px;
+  font: italic 900 12.5px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .02em;
+  color: #170631; background: #fff; border: 2px solid #000; border-radius: 12px; box-shadow: 3px 3px 0 #ff3cd8;
+  opacity: 0; transform: scale(0); transform-origin: -12px 18px; pointer-events: none;
+}
+.beast-bubble::before, .beast-bubble::after { content: ""; position: absolute; border-style: solid; border-color: transparent; }
+.beast-bubble::before { left: -10px; top: 12px; border-width: 8px 10px 8px 0; border-right-color: #000; }
+.beast-bubble::after { left: -6px; top: 15px; border-width: 5px 7px 5px 0; border-right-color: #fff; }
+.beast-bubble.long { font-size: 11px; } /* long lines: smaller, so the bubble stays clear of the button below */
+.beast-bubble.show { animation: beast-bubble var(--bd, 3s) cubic-bezier(.2, 1.4, .4, 1) forwards; } /* --bd: 3–5 s, set per line */
+@keyframes beast-bubble { 0% { opacity: 0; transform: scale(0); } 10%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.9); } }
+@media (max-width: 860px) { .beast-bubble { max-width: min(340px, calc(100vw - 110px)); } }
+
+/* ---------- Player card (tap the sidebar photo; admin-beast.js) ----------
+   Pops out of the photo, shows the photo side, then flips (3D) to the stats; tap again flips back and shrinks. */
+.beast-card {
+  position: fixed; left: 16px; top: 84px; z-index: 55; width: min(250px, 72vw); aspect-ratio: 250 / 360; perspective: 900px; cursor: pointer;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; opacity: 0; transform: scale(.15); transform-origin: 22px -42px;
+  transition: transform .38s cubic-bezier(.2, 1.4, .4, 1), opacity .2s ease;
+  -webkit-user-select: none; user-select: none;
+}
+html:not(.beast) .beast-card { display: none; }
+.beast-card.open { opacity: 1; transform: none; }
+.beast-card-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .56s cubic-bezier(.3, 1.2, .5, 1); }
+.beast-card.flipped .beast-card-in { transform: rotateY(180deg); }
+.beast-card-face {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 18px; border: 3px solid #ffd700;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  box-shadow: 0 0 0 2px #000, 0 0 30px rgba(255, 200, 0, .6), 0 20px 50px rgba(0, 0, 0, .6);
+}
+/* Photo side: shiny gold card */
+.beast-card-front { background: linear-gradient(160deg, #fff6c2, #ffd700 30%, #c8961a 68%, #ffe680); color: #2b1600; }
+.beast-card-front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .55) 48%, transparent 60%);
+  background-size: 250% 100%; animation: beast-shine 2.6s linear infinite; pointer-events: none; }
+.beast-card-rating { position: absolute; top: 12px; left: 14px; z-index: 1; text-align: center; line-height: 1; font-weight: 900; }
+.beast-card-rating b { display: block; font-size: 40px; font-style: italic; }
+.beast-card-rating span { font-size: 13px; letter-spacing: .12em; }
+.beast-card-photo {
+  position: absolute; left: 22%; right: 10%; top: 18px; aspect-ratio: 300 / 390; background: url(/beast/beast.jpg) center 20% / cover;
+  -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent);
+}
+.beast-card-name {
+  position: absolute; left: 0; right: 0; top: 68%; text-align: center; font: italic 900 26px/1 system-ui, -apple-system, sans-serif; letter-spacing: .04em;
+  border-top: 2px solid rgba(43, 22, 0, .5); border-bottom: 2px solid rgba(43, 22, 0, .5); margin: 0 18px; padding: 6px 0;
+}
+.beast-card-icons { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 22px; letter-spacing: .25em; }
+/* Stats side */
+.beast-card-back {
+  transform: rotateY(180deg); padding: 16px 16px 12px; color: #fdf6ff;
+  background: radial-gradient(circle at 50% 0, rgba(255, 60, 216, .45), transparent 60%), linear-gradient(170deg, #2c0b5c, #0c0220);
+}
+.beast-card-title { text-align: center; font: italic 900 20px/1 system-ui, -apple-system, sans-serif; letter-spacing: .08em; color: #ffd700;
+  text-shadow: 0 0 10px rgba(255, 215, 0, .6); margin-bottom: 12px; }
+.beast-card-back ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.beast-card-back li { display: grid; grid-template-columns: 82px 1fr 38px; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+.beast-card-back li i { height: 7px; border-radius: 4px; background: rgba(255, 255, 255, .12); position: relative; overflow: hidden; }
+.beast-card-back li i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); border-radius: 4px; background: linear-gradient(90deg, #ff3cd8, #ffd700); }
+.beast-card-back li b { text-align: right; font-size: 14px; color: #ffd700; }
+.beast-card-reps { margin-top: 14px; text-align: center; font-size: 13px; font-weight: 800; }
+.beast-card-reps b { color: #3dff95; font-size: 16px; }
+.beast-card-rank { margin-top: 8px; text-align: center; font: italic 900 18px/1.1 system-ui, -apple-system, sans-serif; color: #fff;
+  text-shadow: 0 0 12px rgba(255, 60, 216, .9); }
+.beast-card-hint { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 10.5px; color: #c4b0ea; letter-spacing: .06em; }
+@keyframes beast-shine { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+
+/* ---------- Unleashed (press and hold the sidebar photo; admin-beast.js) ----------
+   The photo big in the middle with a swirling glow and a ring of flames; on release it snaps back into the sidebar photo. */
+.beast-unleash {
+  position: fixed; inset: 0; z-index: 95; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(28px, 6vh, 56px); background: radial-gradient(circle, rgba(255, 80, 0, .45), rgba(12, 2, 32, .88) 70%);
+  animation: beast-unleash-in .2s ease-out;
+}
+.beast-unleash.out { animation: beast-unleash-out .3s cubic-bezier(.5, 0, .9, .4) forwards; }
+.beast-unleash-stage { --w: min(40vh, 56vw); position: relative; width: var(--w); aspect-ratio: 300 / 390;
+  animation: beast-unleash-grow .45s cubic-bezier(.2, 1.6, .4, 1) both, beast-shake .45s .45s linear, beast-breathe .9s .9s ease-in-out infinite alternate; }
+.beast-unleash-photo { position: absolute; inset: 0; border-radius: 22px; border: 6px solid #fff; background: url(/beast/beast.jpg) center / cover;
+  box-shadow: 0 0 50px rgba(255, 120, 0, .95), 0 0 110px rgba(255, 0, 60, .75); }
+.beast-unleash-ring { position: absolute; inset: -18px; border-radius: 32px; filter: blur(10px);
+  background: conic-gradient(from var(--beast-a), #ff0080, #ff8c00, #ffe600, #00e676, #00b0ff, #d500f9, #ff0080); animation: beast-swirl 1.2s linear infinite; }
+.beast-unleash-flames span {
+  position: absolute; left: 50%; top: 50%; font-size: clamp(28px, 5.5vh, 52px); line-height: 1;
+  transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--w) * -.8)) rotate(calc(var(--a) * -1));
+  animation: beast-flicker .45s var(--fd) ease-in-out infinite alternate; /* --fd: random delay per flame */
+}
+.beast-unleash-title {
+  text-align: center; text-transform: uppercase; font: italic 900 clamp(30px, 6vw, 72px)/1 system-ui, -apple-system, sans-serif; letter-spacing: .04em;
+  background: linear-gradient(90deg, #ffe600, #ff8c00, #ff0080, #ffe600); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 0 #000) drop-shadow(0 0 18px rgba(255, 140, 0, .8)); animation: beast-shimmer 1.2s linear infinite;
+}
+@keyframes beast-unleash-in { from { opacity: 0; } }
+@keyframes beast-unleash-out { to { opacity: 0; transform: scale(0); } }
+@keyframes beast-unleash-grow { from { transform: scale(.1) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes beast-flicker { from { scale: .8; opacity: .7; } to { scale: 1.2; opacity: 1; } }
+
+/* ---------- Random emoji pop-ups (admin-beast.js adds and removes them) ----------
+   Most float behind the page content (z-index -1, above only the glowing background): they show in the gaps between cards
+   and faintly through the semi-transparent cards. About a third (.front) pop up in front, but small and see-through.
+   None of them ever catch taps or clicks. */
+.beast-pop {
+  --o: .75; position: fixed; z-index: -1; pointer-events: none; font-size: var(--s); line-height: 1;
+  filter: drop-shadow(0 0 10px rgba(255, 60, 216, .8)); animation: beast-pop var(--d) ease-out forwards;
+}
+.beast-pop.front { --o: .55; z-index: 45; } /* above the ticker, below modals and toasts */
+@keyframes beast-pop {
+  0% { transform: scale(0) rotate(0); opacity: 0; }
+  15% { transform: scale(1.35) rotate(var(--r)); opacity: var(--o); }
+  25% { transform: scale(1) rotate(var(--r)); opacity: var(--o); }
+  100% { transform: translate(var(--dx), -70px) scale(.9) rotate(calc(var(--r) * -1)); opacity: 0; }
+}
+
+/* ---------- Intro when switching on (admin-beast.js adds and removes it) ---------- */
+.beast-intro {
+  position: fixed; inset: 0; z-index: 100; pointer-events: none; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(circle, rgba(255, 60, 216, .35), rgba(12, 2, 32, .78) 70%); /* darkens the page so the photo pops */
+  animation: beast-out .6s 2.6s ease-in forwards;
+}
+.beast-intro-flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: beast-flash .6s .35s ease-out; }
+.beast-intro-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 3vh, 28px); }
+/* The photo slams in, shakes on impact, then breathes, with a swirling rainbow glow behind it (as on beast.html). */
+.beast-intro-frame { position: relative; height: min(300px, 34vh); aspect-ratio: 300 / 390;
+  animation: beast-slam .6s cubic-bezier(.2, 1.6, .4, 1) both, beast-shake .45s .6s linear, beast-breathe 1s 1.05s ease-in-out infinite alternate; }
+.beast-intro-frame img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 18px;
+  border: 5px solid #fff; box-shadow: 0 0 40px rgba(255, 120, 0, .9), 0 0 90px rgba(255, 0, 60, .7); }
+@property --beast-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.beast-intro-ring { position: absolute; inset: -14px; border-radius: 28px; filter: blur(8px);
+  background: conic-gradient(from var(--beast-a), #ff0080, #ff8c00, #ffe600, #00e676, #00b0ff, #d500f9, #ff0080); animation: beast-swirl 1.4s linear infinite; }
+.beast-intro-title {
+  position: relative; text-align: center; line-height: .95; text-transform: uppercase; font: 900 italic 1px system-ui, -apple-system, sans-serif;
+  animation: beast-slam .5s .45s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.beast-intro-title span {
+  display: block; font-size: clamp(44px, 10vw, 120px); letter-spacing: .04em;
+  background: linear-gradient(90deg, #ffe600, #ff8c00, #ff0080, #ffe600); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 0 #000) drop-shadow(0 0 18px rgba(255, 140, 0, .8)); animation: beast-shimmer 1.2s linear infinite;
+}
+.beast-intro-title .sub { font-size: clamp(22px, 4.5vw, 48px); letter-spacing: .35em; }
+.beast-intro-bling { position: absolute; inset: 0; } /* out of the grid, so the title stays centred */
+.beast-intro-bling span { position: absolute; top: -12vh; left: var(--x); font-size: var(--s); animation: beast-fall var(--d) var(--w) ease-in both; }
+
+@keyframes beast-shimmer { to { background-position: 300% 0; } }
+@keyframes beast-hue { to { filter: hue-rotate(360deg); } }
+@keyframes beast-wobble { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg) scale(1.1); } }
+@keyframes beast-ticker { to { transform: translateX(-100%); } }
+@keyframes beast-slam { from { transform: scale(4) rotate(-20deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes beast-flash { 0% { opacity: .85; } 100% { opacity: 0; } }
+@keyframes beast-fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(125vh) rotate(var(--r)); opacity: .8; } }
+@keyframes beast-out { to { opacity: 0; } }
+@keyframes beast-shake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-12px, 6px) rotate(-2deg); } 40% { transform: translate(10px, -8px) rotate(2deg); }
+  60% { transform: translate(-8px, 4px); } 80% { transform: translate(6px, -2px); } }
+@keyframes beast-breathe { to { transform: scale(1.05); } }
+@keyframes beast-swirl { to { --beast-a: 360deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.beast *, html.beast *::before, html.beast *::after { animation: none !important; transition: none !important; }
+  html.beast .beast-ticker-text { padding-left: 16px; }
+  .beast-intro, .beast-pop, .beast-peek { display: none; }
+}
+/* /JOKE */

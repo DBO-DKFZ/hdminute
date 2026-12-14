@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Präventionsminute">
+  <meta name="theme-color" content="#ffffff">
+  <title>Heidelberger Präventionsminute</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="stylesheet" href="/student.css">
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <div id="net" class="net" role="alert" hidden>Keine Verbindung zum Server. Wir versuchen es automatisch weiter …</div>
+  <div id="previewbar" class="previewbar" hidden>Vorschau-Modus · Daten fließen nicht in Auswertungen oder Ranglisten ein · Kalender und Tageslimit sind aufgehoben</div>
+  <header class="top">
+    <div class="brand"><img src="/icon.svg" alt="" width="36" height="36"><span>Heidelberger<br><strong>Präventionsminute</strong></span></div>
+    <!-- JOKE (temporary, remove before going live): BEAST MODE button – also remove .beast-mode in student.css and the public/beast/ folder -->
+    <a class="beast-mode" href="/beast/beast.html">🔥 tap to enter BEAST MODE 🔥</a>
+    <!-- /JOKE -->
+    <div id="who" class="who"></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="loading-page" role="status"><span class="spinner" aria-hidden="true"></span> Wird geladen …</div>
+  </main>
+  <!-- Full-screen video layer (outside <main> so it can enter full screen during the tap, before the video is loaded) -->
+  <section id="stage" class="stage" aria-label="Video" hidden></section>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+  <div id="dialog-root"></div>
+  <noscript><p class="card">Bitte aktiviere JavaScript, um die Präventionsminute zu nutzen.</p></noscript>
+  <script src="/student.js"></script>
+</body>
+</html>

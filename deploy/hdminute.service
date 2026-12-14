@@ -1,0 +1,25 @@
+# Copy to /etc/systemd/system/hdminute.service
+# Then: sudo systemctl daemon-reload && sudo systemctl enable --now hdminute
+[Unit]
+Description=Heidelberg Prevention Minute
+After=network.target
+
+[Service]
+User=hdminute
+WorkingDirectory=/opt/hdminute
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=DATA_DIR=/var/lib/hdminute
+Environment=TRUST_PROXY=1
+# Only used on the very first start (creates the "admin" account).
+# Log in, change the password, then delete this line and restart.
+Environment=ADMIN_PASSWORD=change-me-strong
+ExecStart=/usr/bin/node server/index.js
+Restart=always
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/hdminute
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

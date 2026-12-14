@@ -1,0 +1,87 @@
+/* JOKE (temporary, remove before going live): styles for the animated BEAST MODE page. */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  overflow: hidden; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: radial-gradient(circle at 50% 45%, #ff3d00 0%, #7a0000 35%, #120000 75%); background-size: 160% 160%;
+  animation: rage 2.4s ease-in-out infinite alternate;
+}
+@keyframes rage { from { background-position: 50% 40%; } to { background-position: 50% 60%; filter: saturate(1.4); } }
+
+.back {
+  position: fixed; top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); z-index: 10;
+  min-height: 44px; display: inline-flex; align-items: center; padding: 8px 16px; color: #fff; font-weight: 700;
+  text-decoration: none; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.6); border-radius: 999px;
+}
+
+/* Sound button (top right): asks for a tap while sound is blocked, then toggles mute. */
+.sound {
+  position: fixed; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); z-index: 10;
+  min-height: 44px; padding: 8px 18px; font: 700 16px system-ui, -apple-system, sans-serif; color: #fff; cursor: pointer;
+  background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.6); border-radius: 999px; touch-action: manipulation;
+}
+.sound.ask { font-size: 20px; padding: 12px 24px; background: linear-gradient(90deg, #ff0080, #ff8c00); border-color: #fff;
+  box-shadow: 0 0 18px rgba(255,230,0,.8); animation: ask 0.9s ease-in-out infinite alternate; }
+@keyframes ask { to { transform: scale(1.08); box-shadow: 0 0 34px rgba(255,230,0,1); } }
+
+.arena { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 24px; }
+
+/* The photo slams in, shakes on impact, then keeps "breathing". */
+.frame { position: relative; width: min(300px, 60vw); aspect-ratio: 300 / 390;
+  animation: slam .7s cubic-bezier(.2, 1.6, .4, 1) both, shake .5s .7s linear, breathe 1.6s 1.2s ease-in-out infinite alternate; }
+.frame img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 20px;
+  border: 6px solid #fff; box-shadow: 0 0 40px rgba(255,120,0,.9), 0 0 90px rgba(255,0,60,.7); }
+/* Rainbow glow whose colours swirl around the frame (the frame itself stays upright). */
+@property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.ring { position: absolute; inset: -16px; border-radius: 30px; filter: blur(8px);
+  background: conic-gradient(from var(--a), #ff0080, #ff8c00, #ffe600, #00e676, #00b0ff, #d500f9, #ff0080); animation: swirl 1.6s linear infinite; }
+@keyframes slam { from { transform: scale(4) rotate(-25deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-12px, 6px) rotate(-2deg); } 40% { transform: translate(10px, -8px) rotate(2deg); }
+  60% { transform: translate(-8px, 4px); } 80% { transform: translate(6px, -2px); }
+}
+@keyframes breathe { to { transform: scale(1.05); } }
+@keyframes swirl { to { --a: 360deg; } }
+
+/* Screen flash on impact */
+.flash { position: fixed; inset: 0; background: #fff; pointer-events: none; opacity: 0; animation: flash .6s .55s ease-out; z-index: 5; }
+@keyframes flash { 0% { opacity: .9; } 100% { opacity: 0; } }
+
+.title { margin: 0; text-align: center; line-height: .95; text-transform: uppercase; font-weight: 900; letter-spacing: .04em;
+  animation: title-in .5s .9s cubic-bezier(.2, 1.6, .4, 1) both; }
+.title span { display: block; font-size: clamp(40px, 9vw, 96px);
+  background: linear-gradient(90deg, #ffe600, #ff8c00, #ff0080, #ffe600); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 0 #000) drop-shadow(0 0 18px rgba(255,140,0,.8)); animation: shimmer 1.5s linear infinite; }
+.title .sub { font-size: clamp(22px, 4.5vw, 44px); letter-spacing: .35em; animation: shimmer 1.5s linear infinite, flicker 1.8s 1.4s steps(1) infinite; }
+.title .sub:first-child { margin-bottom: .3em; } /* small line on top ("KIDS AREN’T READY"): a little air before the big line */
+@keyframes title-in { from { transform: scale(0) rotate(8deg); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes shimmer { to { background-position: 300% 0; } }
+@keyframes flicker { 0%, 100% { opacity: 1; } 47% { opacity: 1; } 48% { opacity: .2; } 50% { opacity: 1; } 52% { opacity: .3; } 54% { opacity: 1; } }
+
+/* Lightning at the sides */
+.bolt { position: fixed; top: 18%; font-size: clamp(60px, 12vw, 140px); opacity: 0; animation: zap 2.2s 1s infinite; filter: drop-shadow(0 0 20px #ffe600); }
+.bolt.l { left: 6%; } .bolt.r { right: 6%; animation-delay: 2.1s; transform: scaleX(-1); }
+@keyframes zap { 0%, 100% { opacity: 0; } 4% { opacity: 1; } 8% { opacity: .2; } 12% { opacity: 1; } 20% { opacity: 0; } }
+
+/* Rising flames along the bottom */
+.flames span { position: fixed; bottom: -60px; left: var(--x); font-size: clamp(34px, 6vw, 64px);
+  animation: rise var(--d) var(--w) ease-in infinite; }
+@keyframes rise {
+  0% { transform: translateY(0) scale(.8); opacity: 0; } 15% { opacity: 1; }
+  100% { transform: translateY(-75vh) scale(1.4) rotate(15deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+  .title, .frame { opacity: 1; transform: none; }
+  .flames, .bolts { display: none; }
+}
+
+/* Restart: beast.js briefly adds .reset so every animation starts again from the beginning (also finished ones). */
+.reset, .reset * { animation: none !important; }
+/* End of the show (after ~8 s, see beast.js): flames and lightning fade out, everything else comes to rest.
+   Only the sound button keeps pulsing, as it offers "Nochmal!". */
+body.done .flames, body.done .bolts { opacity: 0; transition: opacity .8s ease-out; }
+body.done .title .sub { animation: shimmer 1.5s linear infinite; } /* no flicker, so it cannot stop half-faded */
+body.done, body.done *:not(.sound) { animation-play-state: paused !important; }
