@@ -244,15 +244,3 @@ table.rank tr.own td { background: var(--blue-10); font-weight: 700; }
   .rating { grid-template-columns: 1fr; }
   .rating button { flex-direction: row; min-height: 64px; }}
 
-/* JOKE (temporary, remove before going live): BEAST MODE button in the header – also remove the link in index.html */
-.beast-mode {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; font-size: 15px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase;
-  color: #fff; text-decoration: none; border-radius: 999px; text-shadow: 0 1px 2px rgba(0,0,0,.45); touch-action: manipulation;
-  background: linear-gradient(90deg, #ff0080, #ff8c00, #ffe600, #00e676, #00b0ff, #d500f9, #ff0080); background-size: 300% 100%;
-  box-shadow: 0 0 14px rgba(255,0,128,.6); animation: beast-shift 3s linear infinite, beast-pulse 1.2s ease-in-out infinite alternate;
-}
-@media (hover: hover) { .beast-mode:hover { transform: scale(1.06) rotate(-2deg); color: #fff; } }
-@keyframes beast-shift { to { background-position: 300% 0; } }
-@keyframes beast-pulse { to { box-shadow: 0 0 28px rgba(0,176,255,.9); } }
-@media (prefers-reduced-motion: reduce) { .beast-mode { animation: none; } }
-/* /JOKE */
