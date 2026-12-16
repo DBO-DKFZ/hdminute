@@ -7,8 +7,11 @@ const { computeRanking, RANKING_METHODS } = require('./ranking');
 // ---------- CSV + ZIP helpers ----------
 function csvCell(v) {
   if (v === null || v === undefined) return '';
-  const s = typeof v === 'boolean' ? (v ? '1' : '0') : String(v);
-  return /[",\n\r;]/.test(s) || /^[=+\-@]/.test(s) && isNaN(Number(s)) ? `"${s.replace(/"/g, '""')}"` : s;
+  let s = typeof v === 'boolean' ? (v ? '1' : '0') : String(v);
+  // Spreadsheet formula injection: quoting does not stop Excel from evaluating "=…", so text starting with
+  // = + - @ (or a tab / carriage return) gets a leading apostrophe. Plain numbers such as -1 are left alone.
+  if (/^[=+\-@\t\r]/.test(s) && (typeof v !== 'number' && (s.trim() === '' || isNaN(Number(s))))) s = "'" + s;
+  return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 function toCsv(columns, rows) {
   const lines = [columns.map(csvCell).join(',')];
@@ -310,7 +313,7 @@ function rankingCsv(f) {
 }
 
 const DICTIONARY = [
-  ['*', '(general)', 'All files are UTF-8 CSV with comma separator. Fields ending in _utc are ISO 8601 timestamps in UTC. Fields ending in _date are local calendar dates (YYYY-MM-DD) in the configured time zone (see TIME_ZONE). Files can be joined on participant_id, activity_id, video_id (+version), response_set_id, questionnaire_id (+config_version), administration_id and question_id.'],
+  ['*', '(general)', 'Text values that start with =, +, -, @ or a tab carry a leading apostrophe (\') so spreadsheet programs do not run them as formulas; remove it if needed. All files are UTF-8 CSV with comma separator. Fields ending in _utc are ISO 8601 timestamps in UTC. Fields ending in _date are local calendar dates (YYYY-MM-DD) in the configured time zone (see TIME_ZONE). Files can be joined on participant_id, activity_id, video_id (+version), response_set_id, questionnaire_id (+config_version), administration_id and question_id.'],
   ['*', 'participant_id', 'Stable internal participant identifier. Never changes, even if the pseudonymisation code, school or class is corrected.'],
   ['*', 'pseudonym_code', 'Six-character alphanumeric pseudonymisation code entered by the student (stored upper-case; leading zeros preserved). Current value – see participant_history.csv for corrections.'],
   ['*', 'school_id / school / class_id / class', 'Current school and class assignment of the participant.'],

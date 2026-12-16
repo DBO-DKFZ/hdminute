@@ -556,6 +556,101 @@ async function main() {
     adminCookie = saved;
   });
 
+  await step('robustness & security fixes', async () => {
+    // A malformed cookie from another site on the parent domain must not break requests.
+    const c3 = (await A('POST', '/classes', { schoolId: school, name: '8r' })).data.id;
+    const devTok = (await S('POST', '/register', { schoolId: school, classId: c3, code: 'COOKIE', mode: 'new' })).data.token;
+    const res = await fetch(base + '/api/s/state', { headers: { 'x-device-token': devTok, cookie: 'other=50%' } });
+    assert.equal(res.status, 200, 'student request with a malformed cookie');
+    const me = await fetch(base + '/api/a/me', { headers: { cookie: `other=50%; ${adminCookie}` } });
+    assert.equal(me.status, 200, 'operator request with a malformed cookie');
+
+    // Uploads: only known media extensions, whatever type the browser claims.
+    const bad1 = new FormData(); bad1.set('title', 'x'); bad1.set('thumbnail', new Blob(['<h1>x</h1>'], { type: 'image/png' }), 'x.html');
+    const r1 = await A('POST', '/videos', bad1, { form: true });
+    assert.equal(r1.status, 400); assert.match(r1.data.message, /not accepted/);
+    const bad2 = new FormData(); bad2.set('title', 'x'); bad2.set('file', new Blob(['alert(1)'], { type: 'video/mp4' }), 'x.js');
+    assert.equal((await A('POST', '/videos', bad2, { form: true })).status, 400);
+    const okFd = new FormData(); okFd.set('title', 'x'); okFd.set('file', clipBlob(SMALL_CLIP), 'ok.MP4');
+    okFd.set('thumbnail', new Blob([fs.readFileSync(path.join(__dirname, '..', 'public', 'icon.svg'))], { type: 'image/png' }), 'thumb.png');
+    const okId = (await A('POST', '/videos', okFd, { form: true })).data.id;
+    const okV = (await A('GET', `/videos/${okId}`)).data;
+    assert.match(okV.draft.file, /\.mp4$/); assert.match(okV.draft.thumb, /\.png$/);
+
+    // Conversion copies the file without blocking the server: other work runs while it is copied.
+    media.setPaused(true);
+    let ticks = 0; let spinning = true;
+    const spin = () => { if (spinning) { ticks++; setImmediate(spin); } };
+    setImmediate(spin);
+    const pending = media.enqueue(okId, okV.draft.file, 'ok.MP4', null);
+    assert.equal(media.isPending(okId), true, 'pending (and so not publishable) while the file is copied');
+    assert.ok(await pending);
+    spinning = false;
+    assert.ok(ticks > 0, 'event loop kept running during the copy');
+    media.cancel(okId);
+    assert.equal(media.isPending(okId), false);
+    // Cancelled while copying: no job is created.
+    const p2 = media.enqueue(okId, okV.draft.file, 'ok.MP4', null);
+    media.cancel(okId);
+    assert.equal(await p2, null);
+    assert.equal(media.isPending(okId), false);
+    media.setPaused(false);
+
+    // Password changes end the account's other sessions.
+    const saved = adminCookie;
+    await A('POST', '/users', { username: 'editor', password: 'editor-password-1', role: 'content' });
+    const editorId = (await A('GET', '/users')).data.users.find((u) => u.username === 'editor').id;
+    const login = async (u, p) => { adminCookie = ''; await A('POST', '/login', { username: u, password: p }); return adminCookie; };
+    const s1 = await login('editor', 'editor-password-1');
+    adminCookie = saved;
+    assert.equal((await A('PUT', `/users/${editorId}`, { password: 'editor-password-2' })).status, 200);
+    adminCookie = s1; assert.equal((await A('GET', '/me')).status, 401, 'session ended by the admin reset');
+    const sA = await login('editor', 'editor-password-2'); const sB = await login('editor', 'editor-password-2');
+    adminCookie = sA;
+    assert.equal((await A('POST', '/me/password', { current: 'editor-password-2', password: 'editor-password-3' })).status, 200);
+    assert.equal((await A('GET', '/me')).status, 200, 'the session that changed it stays logged in');
+    adminCookie = sB; assert.equal((await A('GET', '/me')).status, 401, 'other sessions are logged out');
+    adminCookie = saved;
+    assert.equal((await A('GET', '/me')).data.username, 'admin', 'the admin session was not affected');
+
+    // A staff preview does not make a class or school undeletable.
+    const s2 = (await A('POST', '/schools', { name: 'Vorschauschule' })).data.id;
+    const c2 = (await A('POST', '/classes', { schoolId: s2, name: '9z' })).data.id;
+    const prev = (await A('POST', '/preview', { classId: c2 })).data.url;
+    const prevTok = decodeURIComponent(prev.split('preview=')[1]);
+    assert.equal((await S('GET', '/state', null, prevTok)).status, 200);
+    assert.equal((await A('DELETE', `/classes/${c2}`)).status, 200, 'class with only a staff preview can be deleted');
+    assert.equal((await S('GET', '/state', null, prevTok)).status, 401, 'the preview went with it');
+    assert.equal((await A('DELETE', `/schools/${s2}`)).status, 200);
+
+    // Exports: formula-like text is neutralised, numbers are not.
+    const { toCsv } = require('../server/export');
+    const line = (v) => toCsv(['c'], [{ c: v }]).split('\r\n')[1];
+    assert.equal(line('=HYPERLINK("x")'), `"'=HYPERLINK(""x"")"`);
+    assert.equal(line('@SUM(A1)'), "'@SUM(A1)");
+    assert.equal(line('- Antwort'), "'- Antwort");
+    assert.equal(line('-1'), '-1'); assert.equal(line(-2.5), '-2.5'); assert.equal(line('Ja'), 'Ja');
+
+    // Full playback is checked against the current viewing session, also for a resumed video.
+    const vNew = await makeVideo('Wiederaufnahme');
+    await A('POST', `/months/${month}/pool`, { videoIds: [vNew], inPool: true });
+    // Required questionnaires from earlier steps would block the video: make them optional for this check.
+    const required = (await A('GET', '/questionnaires')).data.administrations.filter((x) => x.required && x.active);
+    for (const x of required) await A('PUT', `/administrations/${x.id}`, { required: false });
+    const tok3 = (await S('POST', '/register', { schoolId: school, classId: c3, code: 'RESUME', mode: 'new' })).data.token;
+    const startR = await S('POST', '/activity/start', null, tok3);
+    assert.equal(startR.status, 200, JSON.stringify(startR.data));
+    const act = startR.data.activity;
+    await S('POST', `/activity/${act.id}/event`, { type: 'play_start' }, tok3);
+    await sleep(1400); // first session long enough ago to have watched the 1.5 s video
+    await S('POST', `/activity/${act.id}/event`, { type: 'play_start', detail: 'resumed' }, tok3); // new session, e.g. next day
+    const fast = await S('POST', `/activity/${act.id}/event`, { type: 'full_playback', deltaSeconds: 1.5 }, tok3);
+    assert.equal(fast.status, 409, 'a resumed video must be watched to the end again');
+    await sleep(1400);
+    assert.equal((await S('POST', `/activity/${act.id}/event`, { type: 'full_playback', deltaSeconds: 1.5 }, tok3)).data.unlocked, true);
+    for (const x of required) await A('PUT', `/administrations/${x.id}`, { required: true });
+  });
+
   server.close();
   console.log(`\nAll ${passed} test steps passed. ZIP sample: ${path.join(DATA_DIR, 'export.zip')}`);
 }

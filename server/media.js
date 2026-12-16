@@ -80,10 +80,15 @@ function latestJob(videoId) {
   return { id: j.id, status: j.status, progress: j.progress, error: j.error, output: j.output, originalName: j.original_name, mode,
     createdAt: j.created_at, startedAt: j.started_at, finishedAt: j.finished_at };
 }
-const isPending = (videoId) => !!db.prepare(`SELECT 1 FROM video_jobs WHERE video_id = ? AND status IN ('queued','running')`).get(videoId);
+// Videos whose file is being copied for a conversion (before the job row exists): videoId -> { cancelled }.
+const preparing = new Map();
+const isPending = (videoId) => preparing.has(videoId)
+  || !!db.prepare(`SELECT 1 FROM video_jobs WHERE video_id = ? AND status IN ('queued','running')`).get(videoId);
 
 /** Cancels queued/running conversions of a video (new upload, discarded draft, deleted video). */
 function cancel(videoId) {
+  const prep = preparing.get(videoId);
+  if (prep) { prep.cancelled = true; preparing.delete(videoId); }
   for (const j of db.prepare(`SELECT * FROM video_jobs WHERE video_id = ? AND status IN ('queued','running')`).all(videoId)) {
     setJob(j.id, { status: 'cancelled', finished_at: now() });
     if (j.status === 'queued') rm(path.join(INCOMING_DIR, j.source));
@@ -94,11 +99,23 @@ function cancel(videoId) {
 /**
  * Queues the conversion of a stored video file (a copy is converted; the original stays in place).
  * Replaces any pending conversion of the same video. staff: { id, username, role } (for the change log).
+ * The copy is asynchronous (files can be 1 GB; a synchronous copy would stall every other request).
+ * Resolves with the job id, or null if the conversion was cancelled while the file was being copied.
  */
-function enqueue(videoId, file, originalName, staff, { force = false } = {}) {
+async function enqueue(videoId, file, originalName, staff, { force = false } = {}) {
   cancel(videoId);
+  const prep = { cancelled: false };
+  preparing.set(videoId, prep);
   const src = path.join(INCOMING_DIR, crypto.randomBytes(12).toString('hex') + (path.extname(file) || '.mp4'));
-  fs.copyFileSync(path.join(VIDEO_DIR, path.basename(file)), src);
+  try {
+    await fs.promises.copyFile(path.join(VIDEO_DIR, path.basename(file)), src);
+  } catch (e) {
+    if (preparing.get(videoId) === prep) preparing.delete(videoId);
+    rm(src);
+    throw e;
+  }
+  if (prep.cancelled) { rm(src); return null; }
+  preparing.delete(videoId);
   const id = db.prepare(`INSERT INTO video_jobs (video_id, source, original_name, status, progress, force, staff_id, username, role, created_at)
     VALUES (?,?,?, 'queued', 0, ?, ?,?,?,?)`).run(videoId, path.basename(src), originalName || null, force ? 1 : 0,
     staff?.id ?? null, staff?.username ?? null, staff?.role ?? null, now()).lastInsertRowid;

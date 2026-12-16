@@ -33,6 +33,7 @@ app.get('/', (req, res) => res.sendFile(path.join(pub, 'index.html')));
 app.use((err, req, res, next) => {
   if (err && err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'too_large', message: 'The file is too large.' });
   if (err && err.status === 404) return res.status(404).send('Not found');
+  if (err && err.status === 400 && err.expose) return res.status(400).json({ error: 'bad_request', message: err.message });
   console.error(err);
   res.status(500).json({ error: 'server_error', message: 'An unexpected error occurred. Please try again.' });
 });

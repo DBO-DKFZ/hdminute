@@ -46,7 +46,11 @@ r.post('/me/password', (req, res) => {
   const row = db.prepare('SELECT * FROM staff WHERE id = ?').get(req.staff.id);
   if (!auth.verifyPassword(String(req.body.current || ''), row.password_hash)) return bad(res, 400, 'Current password is wrong.');
   if (String(req.body.password || '').length < 10) return bad(res, 400, 'The new password must have at least 10 characters.');
-  db.prepare('UPDATE staff SET password_hash = ? WHERE id = ?').run(auth.hashPassword(req.body.password), row.id);
+  db.transaction(() => {
+    db.prepare('UPDATE staff SET password_hash = ? WHERE id = ?').run(auth.hashPassword(req.body.password), row.id);
+    // Log out this account everywhere else; the session that changed the password stays logged in.
+    db.prepare('DELETE FROM staff_sessions WHERE staff_id = ? AND token <> ?').run(row.id, req.staffToken);
+  })();
   audit(req, 'password_changed', 'staff', row.id);
   res.json({ ok: true });
 });
@@ -91,6 +95,29 @@ r.put('/groups/:id', requirePerm('content'), (req, res) => {
   res.json({ ok: true });
 });
 
+/**
+ * Removes staff preview participants (never study data) and everything they produced. `where` selects them by a
+ * participants column, e.g. deletePreviews('class_id = ?', 7). Used before deleting a class or school and to clear
+ * out old previews.
+ */
+function deletePreviews(where, ...params) {
+  const ids = db.prepare(`SELECT id FROM participants WHERE is_preview = 1 AND ${where}`).all(...params).map((p) => p.id);
+  for (const id of ids) {
+    for (const sql of [
+      'DELETE FROM playback_events WHERE participant_id = ?',
+      'DELETE FROM activities WHERE participant_id = ?',
+      'DELETE FROM playlist_items WHERE participant_id = ?',
+      'DELETE FROM playlists WHERE participant_id = ?',
+      'DELETE FROM responses WHERE response_set_id IN (SELECT id FROM response_sets WHERE participant_id = ?)',
+      'DELETE FROM response_sets WHERE participant_id = ?',
+      'DELETE FROM devices WHERE participant_id = ?',
+      'DELETE FROM participant_history WHERE participant_id = ?',
+      'DELETE FROM participants WHERE id = ?',
+    ]) db.prepare(sql).run(id);
+  }
+  return ids.length;
+}
+
 // ---------- Schools & classes ----------
 r.get('/schools', (req, res) => {
   const schools = db.prepare('SELECT * FROM schools ORDER BY archived, name').all();
@@ -122,10 +149,13 @@ r.put('/schools/:id', requirePerm('content'), (req, res) => {
 });
 r.delete('/schools/:id', requirePerm('content'), (req, res) => {
   const id = int(req.params.id);
-  if (db.prepare('SELECT COUNT(*) n FROM participants WHERE school_id = ?').get(id).n) return bad(res, 409, 'This school already has participant data. Archive it instead.');
+  if (db.prepare('SELECT COUNT(*) n FROM participants WHERE school_id = ? AND is_preview = 0').get(id).n) return bad(res, 409, 'This school already has participant data. Archive it instead.');
   if (db.prepare('SELECT COUNT(*) n FROM classes WHERE school_id = ?').get(id).n) return bad(res, 409, 'Delete or move the classes of this school first.');
-  db.prepare('DELETE FROM pauses WHERE school_id = ?').run(id);
-  db.prepare('DELETE FROM schools WHERE id = ?').run(id);
+  db.transaction(() => {
+    deletePreviews('school_id = ?', id);
+    db.prepare('DELETE FROM pauses WHERE school_id = ?').run(id);
+    db.prepare('DELETE FROM schools WHERE id = ?').run(id);
+  })();
   audit(req, 'school_deleted', 'school', id);
   res.json({ ok: true });
 });
@@ -161,8 +191,11 @@ r.put('/classes/:id', requirePerm('content'), (req, res) => {
 });
 r.delete('/classes/:id', requirePerm('content'), (req, res) => {
   const id = int(req.params.id);
-  if (db.prepare('SELECT COUNT(*) n FROM participants WHERE class_id = ?').get(id).n) return bad(res, 409, 'This class already has participant data. Archive it instead.');
-  db.prepare('DELETE FROM classes WHERE id = ?').run(id);
+  if (db.prepare('SELECT COUNT(*) n FROM participants WHERE class_id = ? AND is_preview = 0').get(id).n) return bad(res, 409, 'This class already has participant data. Archive it instead.');
+  db.transaction(() => {
+    deletePreviews('class_id = ?', id); // staff previews are not participant data
+    db.prepare('DELETE FROM classes WHERE id = ?').run(id);
+  })();
   audit(req, 'class_deleted', 'class', id);
   res.json({ ok: true });
 });
@@ -378,6 +411,8 @@ r.post('/preview', requirePerm('content'), (req, res) => {
   const cls = db.prepare('SELECT * FROM classes WHERE id = ?').get(int(req.body.classId));
   if (!cls) return bad(res, 400, 'Choose a class to preview.');
   const groupId = int(req.body.groupId);
+  // Previews are short-lived staff tests: clear out those older than a week.
+  db.transaction(() => deletePreviews('created_at < ?', new Date(Date.now() - 7 * 864e5).toISOString()))();
   const pid = randomId('PREVIEW-');
   db.prepare(`INSERT INTO participants (id, school_id, class_id, code, is_preview, preview_group_id, created_at, updated_at)
     VALUES (?,?,?, 'PREVW1', 1, ?, ?, ?)`).run(pid, cls.school_id, cls.id, groupId, now(), now());
@@ -387,14 +422,29 @@ r.post('/preview', requirePerm('content'), (req, res) => {
 });
 
 // ---------- Videos ----------
+// Uploaded files are served from this site (/media), so only known media extensions are accepted: the browser-supplied
+// type alone is not enough (a ".html" or ".js" file claiming to be an image would otherwise be served as a page or script).
+const UPLOAD_EXT = {
+  file: ['.mp4', '.m4v', '.mov', '.webm', '.mkv', '.avi', '.ogv', '.mpg', '.mpeg', '.3gp'],
+  thumbnail: ['.jpg', '.jpeg', '.png', '.webp', '.gif'],
+};
+const uploadExt = (file) => path.extname(file.originalname).toLowerCase();
+class UploadError extends Error { constructor(message) { super(message); this.status = 400; this.expose = true; } }
 const upload = multer({
   storage: multer.diskStorage({
     destination: (req, file, cb) => cb(null, path.join(UPLOAD_DIR, file.fieldname === 'thumbnail' ? 'thumbs' : 'videos')),
-    filename: (req, file, cb) => cb(null, crypto.randomBytes(12).toString('hex') + path.extname(file.originalname).toLowerCase().replace(/[^.a-z0-9]/g, '')),
+    filename: (req, file, cb) => cb(null, crypto.randomBytes(12).toString('hex') + uploadExt(file)),
   }),
   defParamCharset: 'utf8', // browsers send UTF-8 file names (e.g. "Lügendetektor.mp4")
   limits: { fileSize: 1024 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => cb(null, file.fieldname === 'thumbnail' ? /^image\//.test(file.mimetype) : /^video\//.test(file.mimetype)),
+  fileFilter: (req, file, cb) => {
+    const thumb = file.fieldname === 'thumbnail';
+    const allowed = UPLOAD_EXT[thumb ? 'thumbnail' : 'file'];
+    if (!allowed.includes(uploadExt(file)) || !(thumb ? /^image\//.test(file.mimetype) : /^video\//.test(file.mimetype))) {
+      return cb(new UploadError(`"${file.originalname}" is not accepted as ${thumb ? 'a thumbnail' : 'a video'}. Allowed file types: ${allowed.join(', ')}.`));
+    }
+    cb(null, true);
+  },
 }).fields([{ name: 'file', maxCount: 1 }, { name: 'thumbnail', maxCount: 1 }]);
 
 /** Uploaded video files are stored unchanged; conversion is started separately (POST /videos/:id/convert). */
@@ -422,10 +472,10 @@ function videoDraftFrom(body, files, up, prev = {}) {
     feedbackIncorrect: body.feedbackIncorrect !== undefined ? str(body.feedbackIncorrect, 500) : prev.feedbackIncorrect || '',
   };
 }
-function videoErrors(d, conversion) {
+function videoErrors(d, videoId) {
   const e = [];
   if (!d.title) e.push('Title is missing.');
-  if (conversion && media.PENDING.includes(conversion.status)) e.push('The uploaded video file is still being converted.');
+  if (videoId != null && media.isPending(videoId)) e.push('The uploaded video file is still being converted.');
   else if (!d.file) e.push('No video file uploaded.');
   if (!d.question) e.push('Quiz question is missing.');
   d.options.forEach((o, i) => { if (!o) e.push(`Answer option ${i + 1} is empty.`); });
@@ -442,7 +492,7 @@ function videoSummary(v) {
   const conversion = media.latestJob(v.id);
   return {
     id: v.id, active: !!v.active, archived: !!v.archived, publishedVersion: v.published_version, draft, published: pub ? pubData : null,
-    unpublishedChanges: !pub || !sameJson(draft, pubData), errors: videoErrors(draft, conversion), conversion,
+    unpublishedChanges: !pub || !sameJson(draft, pubData), errors: videoErrors(draft, v.id), conversion,
     pools: db.prepare('SELECT m.id, m.label FROM month_pool mp JOIN months m ON m.id = mp.month_id WHERE mp.video_id = ? AND mp.active = 1').all(v.id),
     usage: db.prepare('SELECT COUNT(*) n FROM activities WHERE video_id = ? AND is_preview = 0').get(v.id).n,
     updatedAt: v.updated_at,
@@ -478,7 +528,7 @@ r.put('/videos/:id', requirePerm('content'), upload, (req, res) => {
 });
 // Converts the draft's current file for iPad playback (operator-triggered, e.g. for a file that did not play on iPads).
 // force: re-encode even if the file already looks compatible.
-r.post('/videos/:id/convert', requirePerm('content'), (req, res) => {
+r.post('/videos/:id/convert', requirePerm('content'), async (req, res, next) => {
   const v = liveVideo(req.params.id);
   if (!v) return bad(res, 404, 'Video not found.');
   if (!media.info().enabled) return bad(res, 400, `Video conversion is not available on this server: ${media.info().reason}`);
@@ -486,7 +536,9 @@ r.post('/videos/:id/convert', requirePerm('content'), (req, res) => {
   const d = JSON.parse(v.draft);
   if (!d.file || !fs.existsSync(path.join(media.VIDEO_DIR, path.basename(d.file)))) return bad(res, 400, 'The draft has no video file to convert.');
   const force = !!req.body?.force;
-  const jobId = media.enqueue(v.id, d.file, d.originalName || d.file, req.staff, { force });
+  let jobId;
+  try { jobId = await media.enqueue(v.id, d.file, d.originalName || d.file, req.staff, { force }); } catch (e) { return next(e); }
+  if (jobId == null) return bad(res, 409, 'The conversion was cancelled (the video was changed meanwhile).');
   audit(req, 'video_conversion_requested', 'video', v.id, { jobId, file: d.file, force });
   res.json({ ok: true });
 });
@@ -494,7 +546,7 @@ r.post('/videos/:id/publish', requirePerm('content'), (req, res) => {
   const v = liveVideo(req.params.id);
   if (!v) return bad(res, 404, 'Video not found.');
   const d = JSON.parse(v.draft);
-  const errors = videoErrors(d, media.latestJob(v.id));
+  const errors = videoErrors(d, v.id);
   if (errors.length) return bad(res, 400, 'The draft cannot be published yet.', { errors });
   const cur = v.published_version ? dl.publishedVideo(v.id) : null;
   if (cur) { const { version, videoId, ...data } = cur; if (sameJson(data, d)) return bad(res, 400, 'There are no unpublished changes.'); }
@@ -810,8 +862,11 @@ r.post('/questionnaires/:id/archive', requirePerm('content'), (req, res) => {
 });
 r.delete('/questionnaires/:id', requirePerm('content'), (req, res) => {
   const id = int(req.params.id);
-  if (db.prepare('SELECT COUNT(*) n FROM response_sets WHERE questionnaire_id = ?').get(id).n) return bad(res, 409, 'Responses have been stored for this questionnaire. It can only be archived.');
+  if (db.prepare('SELECT COUNT(*) n FROM response_sets WHERE questionnaire_id = ? AND is_preview = 0').get(id).n) return bad(res, 409, 'Responses have been stored for this questionnaire. It can only be archived.');
   db.transaction(() => {
+    // Only staff preview answers can be left at this point.
+    db.prepare('DELETE FROM responses WHERE response_set_id IN (SELECT id FROM response_sets WHERE questionnaire_id = ?)').run(id);
+    db.prepare('DELETE FROM response_sets WHERE questionnaire_id = ?').run(id);
     db.prepare('DELETE FROM administrations WHERE questionnaire_id = ?').run(id);
     db.prepare('DELETE FROM questionnaire_versions WHERE questionnaire_id = ?').run(id);
     db.prepare('DELETE FROM questionnaires WHERE id = ?').run(id);
@@ -978,7 +1033,8 @@ r.put('/users/:id', requirePerm('users'), (req, res) => {
     db.prepare('UPDATE staff SET password_hash = ? WHERE id = ?').run(auth.hashPassword(req.body.password), u.id);
   }
   db.prepare('UPDATE staff SET role = ?, active = ? WHERE id = ?').run(role, active, u.id);
-  if (!active) db.prepare('DELETE FROM staff_sessions WHERE staff_id = ?').run(u.id);
+  // A disabled account or a reset password ends that user's sessions (except the admin's own current one).
+  if (!active || req.body.password) db.prepare('DELETE FROM staff_sessions WHERE staff_id = ? AND token <> ?').run(u.id, req.staffToken);
   audit(req, 'user_updated', 'staff', u.id, { role, active, passwordReset: !!req.body.password });
   res.json({ ok: true });
 });

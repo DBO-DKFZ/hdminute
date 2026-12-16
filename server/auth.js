@@ -38,7 +38,12 @@ function parseCookies(req) {
   const out = {};
   for (const part of String(req.headers.cookie || '').split(';')) {
     const i = part.indexOf('=');
-    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+    if (i <= 0) continue;
+    const raw = part.slice(i + 1).trim();
+    // Other sites on the parent domain can send cookies we don't control; a malformed one must not break requests.
+    let value = raw;
+    try { value = decodeURIComponent(raw); } catch { /* keep the raw value */ }
+    out[part.slice(0, i).trim()] = value;
   }
   return out;
 }
@@ -52,6 +57,7 @@ const SESSION_HOURS = 12;
 function createStaffSession(res, req, staffId) {
   const token = randomToken();
   const exp = new Date(Date.now() + SESSION_HOURS * 3600e3).toISOString();
+  db.prepare('DELETE FROM staff_sessions WHERE expires_at <= ?').run(now());
   db.prepare('INSERT INTO staff_sessions (token, staff_id, created_at, expires_at) VALUES (?,?,?,?)').run(token, staffId, now(), exp);
   res.setHeader('Set-Cookie', `hdm_staff=${token}; ${cookieFlags(req)}; Max-Age=${SESSION_HOURS * 3600}`);
 }
@@ -63,6 +69,7 @@ function destroyStaffSession(req, res) {
 function staffAuth(req, res, next) {
   const t = parseCookies(req).hdm_staff;
   if (t) {
+    req.staffToken = t;
     const row = db.prepare(`SELECT s.id, s.username, s.role, s.active, ss.expires_at FROM staff_sessions ss
       JOIN staff s ON s.id = ss.staff_id WHERE ss.token = ?`).get(t);
     if (row && row.active && row.expires_at > now()) {

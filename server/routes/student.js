@@ -163,7 +163,10 @@ r.post('/activity/:id/event', (req, res) => {
     const t = now();
     if (type === 'full_playback') {
       const v = dl.publishedVideo(a.video_id, a.video_version);
-      const ref = a.first_play_at || a.started_at;
+      // Measured from the start of the current viewing session (the latest play_start), so a video resumed later
+      // must again be watched to the end: the first session's start time would make any full_playback plausible.
+      const lastStart = db.prepare("SELECT at FROM playback_events WHERE activity_id = ? AND type = 'play_start' ORDER BY id DESC LIMIT 1").get(a.id);
+      const ref = lastStart?.at || a.started_at;
       const elapsed = (Date.now() - Date.parse(ref)) / 1000;
       if (v?.duration && elapsed < v.duration * 0.9 - 1) {
         db.prepare('INSERT INTO playback_events (activity_id, participant_id, type, at, position, detail) VALUES (?,?,?,?,?,?)')
