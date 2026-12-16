@@ -18,7 +18,7 @@ install -m 644 "$DEP/proxy.sh" /etc/profile.d/proxy.sh
 
 echo "== Packages"
 apt-get update
-apt-get install -y nginx sqlite3 build-essential python3 curl rsync ca-certificates
+apt-get install -y nginx ssl-cert sqlite3 build-essential python3 curl rsync ca-certificates
 if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 20 ]; then
   curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
   apt-get install -y nodejs
@@ -68,7 +68,8 @@ if [ -f "$CERT" ]; then
   echo "nginx is serving HTTPS."
 else
   echo "nginx site NOT enabled yet: no certificate at $CERT."
-  echo "Once you have the certificate and the DNS name, edit /etc/nginx/sites-available/hdminute and re-run this script."
+  echo "Fix the certificate paths in deploy/nginx-hdminute.conf and re-run this script."
 fi
+curl -ksS -o /dev/null -w "nginx answers on https://127.0.0.1/ with HTTP %{http_code}\n" https://127.0.0.1/ || true
 
-echo "== Done. Port 443 still has to be opened by the IT Core Facility."
+echo "== Done. Tell the IT Core Facility that the app is served over HTTPS on port 443 of this VM."
