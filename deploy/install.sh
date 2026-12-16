@@ -64,7 +64,14 @@ CERT=$(awk '/ssl_certificate /{gsub(";","");print $2}' /etc/nginx/sites-availabl
 if [ -f "$CERT" ]; then
   ln -sf /etc/nginx/sites-available/hdminute /etc/nginx/sites-enabled/hdminute
   rm -f /etc/nginx/sites-enabled/default
-  nginx -t && systemctl reload nginx
+  if ! nginx -t; then
+    # Put nginx back as it was, so a restart or reboot does not leave it unable to start.
+    rm -f /etc/nginx/sites-enabled/hdminute
+    [ -f /etc/nginx/sites-available/default ] && ln -sf /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default
+    echo "nginx config test FAILED (see above): hdminute site disabled again, nothing reloaded."
+    exit 1
+  fi
+  systemctl reload nginx
   echo "nginx is serving HTTPS."
 else
   echo "nginx site NOT enabled yet: no certificate at $CERT."
