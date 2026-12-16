@@ -159,21 +159,3 @@ video.preview { width: 100%; max-height: 360px; background: #000; }
   .side nav a.on { border-bottom-color: var(--cyan); }
   main { padding: 16px; }
 }
-
-/* JOKE (temporary, remove later): BEAST MODE switch in the sidebar (every operator page) – also remove its button and head lines in admin/index.html */
-.beast-wrap { padding: 12px 12px 4px; }
-.beast-wrap .beast-mode { display: flex; flex-direction: column; align-items: center; width: 100%; text-align: center; font-size: 12px; padding: 8px 10px; line-height: 1.25; border: 0; }
-.beast-wrap .beast-mode .big { font-size: 17px; }
-.beast-mode {
-  display: inline-flex; align-items: center; min-height: 40px; padding: 8px 18px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase;
-  color: #fff; text-decoration: none; border-radius: 999px; text-shadow: 0 1px 2px rgba(0,0,0,.45);
-  background: linear-gradient(90deg, #ff0080, #ff8c00, #ffe600, #00e676, #00b0ff, #d500f9, #ff0080); background-size: 300% 100%;
-  box-shadow: 0 0 14px rgba(255,0,128,.6); animation: beast-shift 3s linear infinite, beast-pulse 1.2s ease-in-out infinite alternate;
-}
-/* The admin switch is a <button>: repeat the gradient on hover, or the generic button:hover colour would replace it. */
-.beast-mode:hover { transform: scale(1.08) rotate(-2deg); color: #fff;
-  background: linear-gradient(90deg, #ff0080, #ff8c00, #ffe600, #00e676, #00b0ff, #d500f9, #ff0080); background-size: 300% 100%; }
-@keyframes beast-shift { to { background-position: 300% 0; } }
-@keyframes beast-pulse { to { box-shadow: 0 0 28px rgba(0,176,255,.9); } }
-@media (prefers-reduced-motion: reduce) { .beast-mode { animation: none; } }
-/* /JOKE */
