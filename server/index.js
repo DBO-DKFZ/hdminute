@@ -29,6 +29,8 @@ const pub = path.join(__dirname, '..', 'public');
 app.use(express.static(pub, { index: false, maxAge: 0 }));
 app.get(['/admin', '/admin/'], (req, res) => res.sendFile(path.join(pub, 'admin', 'index.html')));
 app.get('/', (req, res) => res.sendFile(path.join(pub, 'index.html')));
+app.get('/impressum', (req, res) => res.sendFile(path.join(pub, 'impressum.html')));
+app.get('/datenschutz', (req, res) => res.sendFile(path.join(pub, 'datenschutz.html')));
 
 app.use((err, req, res, next) => {
   if (err && err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'too_large', message: 'The file is too large.' });

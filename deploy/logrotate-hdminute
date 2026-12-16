@@ -1,0 +1,17 @@
+# Copy to /etc/logrotate.d/hdminute (install.sh does this).
+# nginx logs of the Prevention Minute site are kept for at most 7 days, as stated in the privacy policy
+# (/datenschutz). Rotated every day, even when empty, so old files never outlive the 7 days.
+# The files are in a subfolder, so Debian's own /etc/logrotate.d/nginx (/var/log/nginx/*.log) does not touch them.
+/var/log/nginx/hdminute/*.log {
+    daily
+    rotate 6
+    ifempty
+    missingok
+    compress
+    delaycompress
+    create 0640 www-data adm
+    sharedscripts
+    postrotate
+        [ -s /run/nginx.pid ] && kill -USR1 "$(cat /run/nginx.pid)" || true
+    endscript
+}

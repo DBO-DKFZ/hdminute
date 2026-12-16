@@ -56,6 +56,9 @@ echo "== Backup cron"
 install -m 644 "$DEP/hdminute-backup.cron" /etc/cron.d/hdminute-backup
 
 echo "== nginx"
+# Own log folder for this site; logrotate deletes its logs after 7 days (privacy policy).
+install -d -m 750 -o www-data -g adm /var/log/nginx/hdminute
+install -m 644 "$DEP/logrotate-hdminute" /etc/logrotate.d/hdminute
 install -m 644 "$DEP/nginx-hdminute.conf" /etc/nginx/sites-available/hdminute
 CERT=$(awk '/ssl_certificate /{gsub(";","");print $2}' /etc/nginx/sites-available/hdminute)
 if [ -f "$CERT" ]; then

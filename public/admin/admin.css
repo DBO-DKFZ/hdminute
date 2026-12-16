@@ -159,3 +159,4 @@ video.preview { width: 100%; max-height: 360px; background: #000; }
   .side nav a.on { border-bottom-color: var(--cyan); }
   main { padding: 16px; }
 }
+.legal-links { margin: 4px 0 0; font-size: 13px; text-align: center; }
